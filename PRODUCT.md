@@ -43,7 +43,7 @@ React Native 0.87 with TypeScript, targeting iOS and Android from one codebase.
 ## Brand Commitments
 
 - 사용자가 제공한 `DESIGN.md`의 Shopifi-inspired transactional track을 따른다.
-- 흰색 캔버스, `#fbfcfc` 크림 표면, 검정 잉크, `#2cad5d` 주요 Olive green accent, `#f1fbf5` 보조 포인트 배경, pill 버튼, 얇은 display와 실용적인 UI 본문 체계를 유지한다.
+- 흰색 캔버스, `#fbfcfc` 크림 표면, 검정 잉크, `#2cad5d` 주요 Olive green accent, `#f1fbf5` 보조 포인트 배경, pill 버튼, 얇은 display와 실용적인 UI 본문 체계를 유지한다. 녹색 면의 글자는 흰색을 사용하고, 선택된 둥근 컨트롤은 녹색·흰색, 선택되지 않은 둥근 컨트롤은 녹색 테두리·보조 배경·녹색 글자로 통일한다.
 - 설문은 이 어휘를 더 강하게 증폭한 기능적 맥시멀리즘을 사용한다. 큰 진행 숫자, 교차하는 black/aloe hero, 고밀도 선택 스택이 문항의 순서와 선택 상태를 명확히 전달한다.
 - 마케팅용 cinematic dark track과 앱 조작용 light transactional track을 한 화면에서 섞지 않는다.
 

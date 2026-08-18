@@ -59,8 +59,10 @@ export function WelcomeScreen({
                     {body}
                   </Text>
                 </View>
-                <View className="rounded-full bg-aloe px-3 py-1">
-                  <Text className="text-xs font-semibold text-ink">{tag}</Text>
+                <View className="rounded-full border border-aloe bg-aloe px-3 py-1">
+                  <Text className="text-xs font-semibold text-white">
+                    {tag}
+                  </Text>
                 </View>
               </View>
             </View>
@@ -98,8 +100,8 @@ export function WelcomeScreen({
         <Text className="text-base font-bold tracking-tight text-ink">
           Morrow
         </Text>
-        <View className="rounded-full border border-ink px-3 py-1.5">
-          <Text className="text-xs font-semibold text-ink">DEMO</Text>
+        <View className="rounded-full border border-aloe bg-pistachio px-3 py-1.5">
+          <Text className="text-xs font-semibold text-aloe">DEMO</Text>
         </View>
       </View>
 
@@ -114,20 +116,22 @@ export function WelcomeScreen({
       </View>
 
       <View className="my-12 rounded-[28px] bg-aloe p-6">
-        <Text className="text-xs font-semibold tracking-wide text-ink">
+        <Text className="text-xs font-semibold tracking-wide text-white">
           이번 주 루틴의 근거
         </Text>
         <View className="mt-5 gap-3">
           {facts.map(([title, body], index) => (
             <View key={title} className="flex-row items-center">
-              <View className="h-9 w-9 items-center justify-center rounded-full bg-ink">
+              <View className="h-9 w-9 items-center justify-center rounded-full border border-white bg-aloe">
                 <Text className="text-sm font-semibold text-white">
                   {index + 1}
                 </Text>
               </View>
               <View className="ml-4 flex-1">
-                <Text className="text-sm font-semibold text-ink">{title}</Text>
-                <Text className="mt-0.5 text-sm text-muted">{body}</Text>
+                <Text className="text-sm font-semibold text-white">
+                  {title}
+                </Text>
+                <Text className="mt-0.5 text-sm text-white/80">{body}</Text>
               </View>
             </View>
           ))}

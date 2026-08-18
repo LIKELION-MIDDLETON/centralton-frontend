@@ -31,6 +31,7 @@ export function TodayScreen({ controller }: TodayScreenProps) {
   const completedCount = routine.filter(step =>
     completedSteps.includes(step.id),
   ).length;
+  const focusOnGreen = !recoveryActive;
 
   return (
     <ScrollView
@@ -58,37 +59,71 @@ export function TodayScreen({ controller }: TodayScreenProps) {
           <View className="flex-row items-center justify-between">
             <Pill
               label={recoveryActive ? 'SOS 회복 루틴' : '오늘의 포커스'}
-              tone="dark"
+              tone={recoveryActive ? 'shade' : 'dark'}
             />
-            <Text className="text-sm font-semibold text-ink">28° · UV 7</Text>
+            <Text
+              className={`text-sm font-semibold ${
+                focusOnGreen ? 'text-white' : 'text-ink'
+              }`}
+            >
+              28° · UV 7
+            </Text>
           </View>
-          <Text className="mt-8 max-w-[310px] text-[34px] font-light leading-10 tracking-tight text-ink">
+          <Text
+            className={`mt-8 max-w-[310px] text-[34px] font-light leading-10 tracking-tight ${
+              focusOnGreen ? 'text-white' : 'text-ink'
+            }`}
+          >
             {recoveryActive
               ? '자극 요인은 멈추고, 세 단계로 회복해요.'
               : '건조해지는 오후, 장벽을 한 겹 더.'}
           </Text>
-          <Text className="mt-4 text-sm leading-5 text-muted">
+          <Text
+            className={`mt-4 text-sm leading-5 ${
+              focusOnGreen ? 'text-white/80' : 'text-muted'
+            }`}
+          >
             {recoveryActive
               ? '레티놀과 각질 케어는 쉬고 보습·진정 제품만 남겼어요.'
               : dashboard.reason}
           </Text>
         </View>
-        <View className="flex-row border-t border-black/10">
+        <View
+          className={`flex-row border-t ${
+            focusOnGreen ? 'border-white/30' : 'border-aloe/20'
+          }`}
+        >
           {dashboard.forecast.slice(0, 3).map(day => (
             <View key={day.day} className="flex-1 items-center py-4">
-              <Text className="text-xs font-medium text-muted">{day.day}</Text>
-              <Text className="mt-1 text-base font-semibold text-ink">
+              <Text
+                className={`text-xs font-medium ${
+                  focusOnGreen ? 'text-white/80' : 'text-muted'
+                }`}
+              >
+                {day.day}
+              </Text>
+              <Text
+                className={`mt-1 text-base font-semibold ${
+                  focusOnGreen ? 'text-white' : 'text-ink'
+                }`}
+              >
                 {day.temperature}°
               </Text>
-              <Text className="mt-1 text-xs text-muted">UV {day.uv}</Text>
+              <Text
+                className={`mt-1 text-xs ${
+                  focusOnGreen ? 'text-white/80' : 'text-muted'
+                }`}
+              >
+                UV {day.uv}
+              </Text>
             </View>
           ))}
         </View>
       </Card>
 
       {routineAdjusted ? (
-        <View className="mt-4 flex-row items-center rounded-card bg-ink px-5 py-4">
-          <View className="mr-3 h-2 w-2 rounded-full bg-olive" />
+        <View className="mt-4 flex-row items-center rounded-card bg-aloe px-5 py-4">
+          <View className="mr-3 h-2 w-2 rounded-full bg-white" />
           <Text className="flex-1 text-sm leading-5 text-white">
             Skin Firewall이 저녁 루틴을 안전하게 다시 구성했어요.
           </Text>
@@ -104,7 +139,7 @@ export function TodayScreen({ controller }: TodayScreenProps) {
             {completedCount}/{routine.length} 단계 완료
           </Text>
         </View>
-        <View className="flex-row rounded-full bg-soft p-1">
+        <View className="flex-row rounded-full bg-pistachio p-1">
           {(
             [
               ['morning', '아침'],
@@ -116,13 +151,15 @@ export function TodayScreen({ controller }: TodayScreenProps) {
               accessibilityRole="tab"
               accessibilityState={{ selected: period === key }}
               onPress={() => setPeriod(key)}
-              className={`min-h-12 min-w-16 items-center justify-center rounded-full px-4 ${
-                period === key ? 'bg-ink' : 'bg-transparent'
+              className={`min-h-12 min-w-16 items-center justify-center rounded-full border px-4 ${
+                period === key
+                  ? 'border-aloe bg-aloe'
+                  : 'border-aloe bg-pistachio'
               }`}
             >
               <Text
                 className={`text-sm font-semibold ${
-                  period === key ? 'text-white' : 'text-muted'
+                  period === key ? 'text-white' : 'text-aloe'
                 }`}
               >
                 {label}
@@ -148,12 +185,12 @@ export function TodayScreen({ controller }: TodayScreenProps) {
             >
               <View
                 className={`h-8 w-8 items-center justify-center rounded-full border ${
-                  completed ? 'border-ink bg-ink' : 'border-zinc-300 bg-white'
+                  completed ? 'border-aloe bg-aloe' : 'border-aloe bg-pistachio'
                 }`}
               >
                 <Text
                   className={`text-sm font-semibold ${
-                    completed ? 'text-white' : 'text-ink'
+                    completed ? 'text-white' : 'text-aloe'
                   }`}
                 >
                   {completed ? '완료' : step.order}
@@ -165,8 +202,8 @@ export function TodayScreen({ controller }: TodayScreenProps) {
                     {step.category}
                   </Text>
                   {step.new ? (
-                    <View className="ml-2 rounded-full bg-aloe px-2 py-0.5">
-                      <Text className="text-xs font-semibold text-ink">
+                    <View className="ml-2 rounded-full border border-aloe bg-aloe px-2 py-0.5">
+                      <Text className="text-xs font-semibold text-white">
                         NEW
                       </Text>
                     </View>
@@ -209,12 +246,14 @@ export function TodayScreen({ controller }: TodayScreenProps) {
               }
             }}
             className={`min-h-12 flex-1 items-center justify-center rounded-full border px-2 ${
-              feedback === item ? 'border-ink bg-ink' : 'border-line bg-cream'
+              feedback === item
+                ? 'border-aloe bg-aloe'
+                : 'border-aloe bg-pistachio'
             }`}
           >
             <Text
               className={`text-center text-xs font-semibold ${
-                feedback === item ? 'text-white' : 'text-ink'
+                feedback === item ? 'text-white' : 'text-aloe'
               }`}
             >
               {item}

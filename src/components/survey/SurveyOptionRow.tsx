@@ -24,20 +24,26 @@ export function SurveyOptionRow({
       accessibilityLabel={`${label}${selected ? ', 선택됨' : ''}`}
       onPress={onPress}
       testID={testID}
-      className={`min-h-16 flex-row items-center border-b border-line px-5 py-4 ${
-        selected ? 'bg-ink' : 'bg-cream'
+      className={`min-h-16 flex-row items-center border-b border-aloe/20 px-5 py-4 ${
+        selected ? 'bg-aloe' : 'bg-pistachio'
       }`}
     >
       <View
-        className={`h-10 w-10 items-center justify-center rounded-full ${
-          selected ? 'bg-olive' : 'bg-white'
+        className={`h-10 w-10 items-center justify-center rounded-full border ${
+          selected ? 'border-white bg-aloe' : 'border-aloe bg-pistachio'
         }`}
       >
-        <Text className="text-sm font-bold text-ink">{index + 1}</Text>
+        <Text
+          className={`text-sm font-bold ${
+            selected ? 'text-white' : 'text-aloe'
+          }`}
+        >
+          {index + 1}
+        </Text>
       </View>
       <Text
         className={`ml-4 flex-1 text-base font-semibold leading-6 ${
-          selected ? 'text-white' : 'text-ink'
+          selected ? 'text-white' : 'text-aloe'
         }`}
       >
         {label}

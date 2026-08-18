@@ -50,6 +50,29 @@ test('온보딩을 마치고 네 개의 탭을 전환한다', async () => {
   ).toBeTruthy();
   await press(renderer, 'complete-onboarding');
   const firstSurveyScroll = renderer.root.findByType(ScrollView);
+  const selectedSkinType = renderer.root.findByProps({
+    accessibilityLabel: '건성, 선택됨',
+  });
+  expect(selectedSkinType.props.className).toContain('bg-aloe');
+  expect(
+    selectedSkinType.findAll(
+      node =>
+        typeof node.props.className === 'string' &&
+        node.props.className.includes('text-white'),
+    ).length,
+  ).toBeGreaterThan(0);
+  const unselectedSkinType = renderer.root.findByProps({
+    accessibilityLabel: '지성',
+  });
+  expect(unselectedSkinType.props.className).toContain('bg-pistachio');
+  expect(unselectedSkinType.props.className).toContain('border-aloe');
+  expect(
+    unselectedSkinType.findAll(
+      node =>
+        typeof node.props.className === 'string' &&
+        node.props.className.includes('text-aloe'),
+    ).length,
+  ).toBeGreaterThan(0);
   await press(renderer, 'survey-next');
   expect(renderer.root.findByType(ScrollView)).not.toBe(firstSurveyScroll);
   await press(renderer, 'survey-back');
@@ -95,6 +118,12 @@ test('온보딩을 마치고 네 개의 탭을 전환한다', async () => {
   await press(renderer, 'survey-option-diagnosis-atopic');
   await press(renderer, 'survey-complete');
   expect(renderer.root.findByProps({ testID: 'tab-today' })).toBeTruthy();
+  expect(
+    renderer.root.findByProps({ testID: 'tab-today' }).props.className,
+  ).toContain('bg-aloe');
+  expect(
+    renderer.root.findByProps({ testID: 'tab-scan' }).props.className,
+  ).toContain('bg-pistachio');
 
   await press(renderer, 'tab-pack');
   expect(renderer.root.findByProps({ testID: 'toggle-owned' })).toBeTruthy();

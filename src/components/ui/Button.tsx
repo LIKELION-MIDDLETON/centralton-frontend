@@ -9,15 +9,15 @@ interface ButtonProps extends PropsWithChildren {
 }
 
 const containerClasses = {
-  primary: 'bg-ink border-ink',
-  outline: 'bg-cream border-ink',
+  primary: 'bg-aloe border-aloe',
+  outline: 'bg-pistachio border-aloe',
   aloe: 'bg-aloe border-aloe',
 };
 
 const labelClasses = {
   primary: 'text-white',
-  outline: 'text-ink',
-  aloe: 'text-ink',
+  outline: 'text-aloe',
+  aloe: 'text-white',
 };
 
 export function Button({

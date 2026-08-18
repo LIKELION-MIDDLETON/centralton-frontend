@@ -49,40 +49,30 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
             <View className="flex-row items-end">
               <Text
                 className={`text-[68px] font-light leading-[72px] tracking-[-2px] ${
-                  darkHero ? 'text-olive' : 'text-ink'
+                  darkHero ? 'text-olive' : 'text-white'
                 }`}
               >
                 {String(surveyIndex + 1).padStart(2, '0')}
               </Text>
-              <Text
-                className={`mb-2 ml-2 text-base font-semibold ${
-                  darkHero ? 'text-white' : 'text-ink'
-                }`}
-              >
+              <Text className="mb-2 ml-2 text-base font-semibold text-white">
                 / {String(surveyQuestions.length).padStart(2, '0')}
               </Text>
             </View>
             <View
               className={`rounded-full px-3 py-2 ${
-                darkHero ? 'bg-white/10' : 'bg-cream/80'
+                darkHero
+                  ? 'border border-white/20 bg-white/10'
+                  : 'border border-white/60 bg-white/15'
               }`}
             >
-              <Text
-                className={`text-xs font-semibold ${
-                  darkHero ? 'text-white' : 'text-ink'
-                }`}
-              >
+              <Text className="text-xs font-semibold text-white">
                 {question.mode === 'single' ? '하나 선택' : '복수 선택'} ·
                 선택사항
               </Text>
             </View>
           </View>
 
-          <Text
-            className={`mt-8 text-[34px] font-light leading-10 tracking-tight ${
-              darkHero ? 'text-white' : 'text-ink'
-            }`}
-          >
+          <Text className="mt-8 text-[34px] font-light leading-10 tracking-tight text-white">
             {question.prompt}
           </Text>
 
@@ -94,10 +84,10 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
                   index <= surveyIndex
                     ? darkHero
                       ? 'bg-olive'
-                      : 'bg-ink'
+                      : 'bg-white'
                     : darkHero
                     ? 'bg-white/20'
-                    : 'bg-white/60'
+                    : 'bg-white/40'
                 }`}
               />
             ))}
@@ -116,7 +106,7 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
             </Text>
           </View>
 
-          <View className="overflow-hidden rounded-[24px] border border-line">
+          <View className="overflow-hidden rounded-[24px] border border-aloe">
             {question.options.map((option, index) => (
               <SurveyOptionRow
                 key={option.id}

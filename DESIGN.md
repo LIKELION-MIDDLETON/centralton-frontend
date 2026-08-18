@@ -1,10 +1,10 @@
 ---
 version: beta
 name: Morrow-design-system
-description: A Morrow adaptation of Shopifi's editorial design language. The skincare application uses a pure-white canvas, near-white cream elevated surfaces, black pill actions, and an Olive-Young-inspired green accent family. White is the quiet background; cream groups actionable content; green is reserved for forecasts, selection, safety, and recovery states. Thin display typography and restrained spacing keep the task-oriented application calm and immediately scannable.
+description: A Morrow adaptation of Shopifi's editorial design language. The skincare application uses a pure-white canvas, near-white cream elevated surfaces, green pill actions with white type, and an Olive-Young-inspired green accent family. White is the quiet background; cream groups actionable content; green is reserved for forecasts, selection, safety, and recovery states. Thin display typography and restrained spacing keep the task-oriented application calm and immediately scannable.
 
 colors:
-  primary: "#000000"
+  primary: "#2cad5d"
   ink: "#000000"
   on-primary: "#ffffff"
   on-dark: "#ffffff"
@@ -161,7 +161,7 @@ components:
     rounded: "{rounded.pill}"
     padding: 12px 24px
   button-primary-pill-pressed:
-    backgroundColor: "{colors.shade-70}"
+    backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
     typography: "{typography.body-md}"
     rounded: "{rounded.pill}"
@@ -173,14 +173,15 @@ components:
     rounded: "{rounded.pill}"
     padding: 12px 26px
   button-outline-on-light:
-    backgroundColor: "{colors.canvas-light}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.pistachio-10}"
+    textColor: "{colors.olive-core}"
+    borderColor: "{colors.olive-core}"
     typography: "{typography.body-md}"
     rounded: "{rounded.pill}"
     padding: 12px 24px
   button-aloe-pill:
     backgroundColor: "{colors.aloe-10}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.on-primary}"
     typography: "{typography.body-md}"
     rounded: "{rounded.pill}"
     padding: 12px 24px
@@ -198,7 +199,7 @@ components:
     padding: 32px
   card-pricing-featured:
     backgroundColor: "{colors.aloe-10}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.on-primary}"
     typography: "{typography.body-md}"
     rounded: "{rounded.lg}"
     padding: 32px
@@ -222,7 +223,7 @@ components:
     padding: 0px
   pill-tag-mint:
     backgroundColor: "{colors.aloe-10}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.on-primary}"
     typography: "{typography.eyebrow-cap}"
     rounded: "{rounded.pill}"
     padding: 4px 12px
@@ -268,7 +269,7 @@ components:
 
 Shopifi runs two parallel design tracks that share typographic DNA and a single button vocabulary, but diverge in canvas polarity. The marketing track lives on `{colors.canvas-night}` (`#000000`) — full-bleed cinematic photography of merchants, giant `{typography.display-xxl}` headlines in Neue Haas Grotesk Display set at weight 330 (a thin, almost editorial cut), and a single CTA: a white-stroked black pill with the form `button-outline-on-dark`. The pages read like the spread of a high-end print magazine: lots of black, lots of negative space, photography that doesn't compete with text, and one and only one action per band.
 
-The Morrow transactional track uses `{colors.canvas-light}` as the page canvas and `{colors.canvas-cream}` as the elevated paper surface. This is a deliberate polarity: white creates the quiet field, while cream groups routines, controls, and supporting information. A solid black pill remains the dominant action. `{colors.olive-core}`, `{colors.aloe-10}`, and `{colors.pistachio-10}` form a yellow-green family inspired by Olive Young's energetic retail tone without copying its interface.
+The Morrow transactional track uses `{colors.canvas-light}` as the page canvas and `{colors.canvas-cream}` as the elevated paper surface. This is a deliberate polarity: white creates the quiet field, while cream groups routines, controls, and supporting information. A solid green pill with white type is the dominant action. `{colors.olive-core}`, `{colors.aloe-10}`, and `{colors.pistachio-10}` form a focused green family inspired by Olive Young's energetic retail tone without copying its interface.
 
 Typography is split across three families. **Neue Haas Grotesk Display** at thin weights (330–500) handles every display, headline, and editorial moment — the brand's identity is that thin display cut. **Inter Variable** at 420–550 weights handles every UI body, button label, caption, and form field — utility text that doesn't fight the display. **ui-monospace** appears only in code blocks and rare technical eyebrows. Across all three families, the OpenType `ss03` stylistic set is enabled — it's the brand's character-level signature, applied universally.
 
@@ -316,10 +317,10 @@ Typography is split across three families. **Neue Haas Grotesk Display** at thin
 The onboarding survey is the deliberate expressive peak of the application. It remains an `Operate` surface: maximalism comes from functional hierarchy, not decoration.
 
 - Each of the six questions owns one screen state. A large `01 / 06` progression mark is functional wayfinding, not a decorative section number.
-- Hero polarity alternates between `{colors.canvas-night}` and `{colors.aloe-10}`. Black states use olive progress and white type; aloe states use black progress and black type.
-- Options form one continuous stack on `{colors.canvas-cream}`. Selected rows invert to `{colors.ink}` with a `{colors.olive-core}` number disc and an explicit `선택됨` label, so selection is never color-only.
+- Hero polarity alternates between `{colors.canvas-night}` and `{colors.aloe-10}`. Both states use white primary type; black states retain olive progress while aloe states use white progress.
+- Options form one continuous stack. Selected rows use `{colors.olive-core}` with white type; unselected rows use `{colors.pistachio-10}`, an olive border, and olive type. The explicit `선택됨` label ensures selection is never color-only.
 - Single-choice questions use radio semantics and replace the previous value. Multiple-choice questions use checkbox semantics; `없음` or `해당 없음` options are exclusive.
-- The primary action stays black. Back uses a cream outlined pill, while skip remains a quiet text action with a 48pt target.
+- The primary action uses green with white type. Back uses a pistachio pill with a green border and green type, while skip remains a quiet text action with a 48pt target.
 - The final diagnosis question is single-choice by construction. Choosing `기타` reveals a cream-on-pistachio text-entry region.
 - All six questions are optional, and the interface states that demo answers are local and not transmitted to a server.
 
@@ -413,17 +414,17 @@ Photography is full-bleed with no border. On cinematic pages it escapes the cont
 ### Buttons
 
 **`button-primary-pill`** — the dominant CTA across the system.
-- Background `{colors.primary}` (black), text `{colors.on-primary}`, type `{typography.body-md}`, padding `{spacing.md} {spacing.xl}` (12px 24px), rounded `{rounded.pill}` 9999px.
-- Pressed state `button-primary-pill-pressed`: background lifts to `{colors.shade-70}`.
+- Background `{colors.primary}`, text `{colors.on-primary}`, type `{typography.body-md}`, padding `{spacing.md} {spacing.xl}` (12px 24px), rounded `{rounded.pill}` 9999px.
+- Pressed state `button-primary-pill-pressed`: keep the green surface and reduce opacity without changing the white label.
 
 **`button-outline-on-dark`** — the cinematic hero CTA.
 - Background `{colors.canvas-night}` (transparent on the canvas), 2px solid `{colors.on-primary}` border, text `{colors.on-primary}`, same pill geometry.
 
 **`button-outline-on-light`** — the light-track equivalent.
-- Background `{colors.canvas-cream}`, 1px solid `{colors.ink}` border, text `{colors.ink}`, same pill geometry.
+- Background `{colors.pistachio-10}`, 1px solid `{colors.olive-core}` border, text `{colors.olive-core}`, same pill geometry.
 
 **`button-aloe-pill`** — the featured CTA on pricing pages.
-- Background `{colors.aloe-10}`, text `{colors.ink}`, same pill geometry. Used for the "Start free trial" tier.
+- Background `{colors.aloe-10}`, text `{colors.on-primary}`, same pill geometry. Used for the "Start free trial" tier.
 
 ### Cards & Containers
 
@@ -458,7 +459,7 @@ Photography is full-bleed with no border. On cinematic pages it escapes the cont
 ### Pills, Tags, and Chips
 
 **`pill-tag-mint`** — legacy component name for the yellow-green tag on light surfaces, signaling a feature category.
-- Background `{colors.aloe-10}`, text `{colors.ink}`, type `{typography.eyebrow-cap}`, padding `{spacing.xs} {spacing.md}`, rounded `{rounded.pill}`.
+- Background `{colors.aloe-10}`, text `{colors.on-primary}`, type `{typography.eyebrow-cap}`, padding `{spacing.xs} {spacing.md}`, rounded `{rounded.pill}`.
 
 **`pill-tag-shade`** — neutral tag on light surfaces.
 - Background `{colors.shade-30}`, text `{colors.ink}`, otherwise same shape as `pill-tag-mint`.
@@ -487,7 +488,7 @@ Photography is full-bleed with no border. On cinematic pages it escapes the cont
 - Render display tiers at weight 330; bumping to 400 or 500 breaks the brand's thin-display signature.
 - Use full-bleed photography on cinematic pages — let it escape the container.
 - Apply `font-feature-settings: "ss03"` globally; the stylistic set is the brand's typographic signature.
-- Pair black canvas with white type and white-stroked outline pills; pair light canvas with black type and filled-black pills.
+- Pair black canvas with white type and white-stroked outline pills; pair the application light canvas with black body type and filled-green primary pills.
 
 ### Don't
 - Don't return cream to the full-screen canvas or use pure-white cards as the default; that would erase the requested surface polarity.

@@ -40,21 +40,24 @@ export function PackScreen({ controller }: PackScreenProps) {
       <Card tone="aloe" className="mt-6 p-6">
         <View className="flex-row items-start justify-between">
           <Pill label="WEEK 34" tone="dark" />
-          <Text className="text-sm font-semibold text-ink">
+          <Text className="text-sm font-semibold text-white">
             4개 모듈 · 18회분
           </Text>
         </View>
-        <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-ink">
+        <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
           이번 주는 보습을 중심으로,{`\n`}UV 대응을 더했어요.
         </Text>
-        <Text className="mt-4 text-sm leading-5 text-muted">
+        <Text className="mt-4 text-sm leading-5 text-white/80">
           목요일 강한 자외선과 금요일 건조 변화에 맞춰 적응 모듈이 달라집니다.
         </Text>
 
         <View className="mt-7 flex-row gap-2">
           {['코어 2', '적응 2', '비상 1'].map(item => (
-            <View key={item} className="rounded-full bg-cream/80 px-3 py-2">
-              <Text className="text-xs font-semibold text-ink">{item}</Text>
+            <View
+              key={item}
+              className="rounded-full border border-white bg-white/10 px-3 py-2"
+            >
+              <Text className="text-xs font-semibold text-white">{item}</Text>
             </View>
           ))}
         </View>
@@ -73,22 +76,38 @@ export function PackScreen({ controller }: PackScreenProps) {
           setPackPrepared(false);
         }}
         testID="toggle-owned"
-        className="mb-3 flex-row items-center justify-between rounded-card bg-cream p-5"
+        className={`mb-3 flex-row items-center justify-between rounded-card border p-5 ${
+          excludeOwned ? 'border-aloe bg-aloe' : 'border-aloe bg-pistachio'
+        }`}
       >
         <View className="flex-1 pr-4">
-          <Text className="text-base font-semibold text-ink">
+          <Text
+            className={`text-base font-semibold ${
+              excludeOwned ? 'text-white' : 'text-aloe'
+            }`}
+          >
             보유 제품은 팩에서 제외
           </Text>
-          <Text className="mt-1 text-sm leading-5 text-muted">
+          <Text
+            className={`mt-1 text-sm leading-5 ${
+              excludeOwned ? 'text-white/80' : 'text-aloe'
+            }`}
+          >
             약산성 클렌저를 이미 가지고 있어요.
           </Text>
         </View>
         <View
           className={`h-8 w-14 justify-center rounded-full px-1 ${
-            excludeOwned ? 'items-end bg-olive' : 'items-start bg-zinc-300'
+            excludeOwned
+              ? 'items-end border border-white bg-white/10'
+              : 'items-start border border-aloe bg-pistachio'
           }`}
         >
-          <View className="h-6 w-6 rounded-full bg-white" />
+          <View
+            className={`h-6 w-6 rounded-full ${
+              excludeOwned ? 'bg-white' : 'bg-aloe'
+            }`}
+          />
         </View>
       </Pressable>
 
@@ -102,16 +121,14 @@ export function PackScreen({ controller }: PackScreenProps) {
           >
             <View
               className={`h-12 w-12 items-center justify-center rounded-2xl ${
-                module.role === '코어'
-                  ? 'bg-ink'
-                  : module.role === '적응'
-                  ? 'bg-aloe'
-                  : 'bg-pistachio'
+                module.role === '비상'
+                  ? 'border border-aloe bg-pistachio'
+                  : 'border border-aloe bg-aloe'
               }`}
             >
               <Text
                 className={`text-xs font-bold ${
-                  module.role === '코어' ? 'text-white' : 'text-ink'
+                  module.role === '비상' ? 'text-aloe' : 'text-white'
                 }`}
               >
                 {module.role}
@@ -170,7 +187,7 @@ export function PackScreen({ controller }: PackScreenProps) {
       {packPrepared ? (
         <View
           testID="pack-prepared"
-          className="mt-3 rounded-card bg-ink px-5 py-4"
+          className="mt-3 rounded-card bg-aloe px-5 py-4"
         >
           <Text className="text-center text-sm font-semibold text-white">
             데모 주간 팩 구성을 저장했어요.

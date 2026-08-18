@@ -6,14 +6,14 @@ interface PillProps {
 }
 
 const containers = {
-  mint: 'bg-aloe',
-  shade: 'bg-zinc-200',
-  dark: 'bg-ink',
+  mint: 'border border-aloe bg-aloe',
+  shade: 'border border-aloe bg-pistachio',
+  dark: 'border border-aloe bg-aloe',
 };
 
 const labels = {
-  mint: 'text-ink',
-  shade: 'text-ink',
+  mint: 'text-white',
+  shade: 'text-aloe',
   dark: 'text-white',
 };
 

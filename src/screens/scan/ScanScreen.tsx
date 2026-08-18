@@ -67,9 +67,9 @@ export function ScanScreen({ controller }: ScanScreenProps) {
           accessibilityLabel="이전 단계"
           onPress={goBackScan}
           testID="scan-back"
-          className="mb-4 min-h-12 min-w-20 items-center justify-center self-start rounded-full border border-line bg-cream px-4"
+          className="mb-4 min-h-12 min-w-20 items-center justify-center self-start rounded-full border border-aloe bg-pistachio px-4"
         >
-          <Text className="text-sm font-semibold text-ink">이전 단계</Text>
+          <Text className="text-sm font-semibold text-aloe">이전 단계</Text>
         </Pressable>
       ) : null}
       <Text className="text-sm font-medium text-muted">주 1회 피부 체크</Text>
@@ -89,10 +89,10 @@ export function ScanScreen({ controller }: ScanScreenProps) {
         <>
           <Card tone="aloe" className="mt-6 p-6">
             <Pill label="3분이면 충분해요" tone="dark" />
-            <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-ink">
+            <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
               같은 자리, 같은 빛에서{`\n`}이번 주 피부를 남겨요.
             </Text>
-            <Text className="mt-4 text-sm leading-5 text-muted">
+            <Text className="mt-4 text-sm leading-5 text-white/80">
               정면과 양쪽 45도를 안내에 맞춰 촬영해요. 흔들림과 조명은 촬영 전에
               확인합니다.
             </Text>
@@ -157,13 +157,15 @@ export function ScanScreen({ controller }: ScanScreenProps) {
             {captureLabels.map((label, index) => (
               <View
                 key={label}
-                className={`flex-1 rounded-full px-2 py-2 ${
-                  index <= captureIndex ? 'bg-ink' : 'bg-zinc-200'
+                className={`flex-1 rounded-full border px-2 py-2 ${
+                  index <= captureIndex
+                    ? 'border-aloe bg-aloe'
+                    : 'border-aloe bg-pistachio'
                 }`}
               >
                 <Text
                   className={`text-center text-xs font-semibold ${
-                    index <= captureIndex ? 'text-white' : 'text-muted'
+                    index <= captureIndex ? 'text-white' : 'text-aloe'
                   }`}
                 >
                   {label}
@@ -193,7 +195,7 @@ export function ScanScreen({ controller }: ScanScreenProps) {
       {scanStage === 'analyzing' ? (
         <View className="min-h-[560px] items-center justify-center">
           <View className="h-20 w-20 items-center justify-center rounded-full bg-aloe">
-            <ActivityIndicator size="small" color="#000000" />
+            <ActivityIndicator size="small" color="#ffffff" />
           </View>
           <Text className="mt-7 text-[28px] font-light tracking-tight text-ink">
             이번 주 변화를 읽고 있어요
@@ -209,10 +211,10 @@ export function ScanScreen({ controller }: ScanScreenProps) {
         <>
           <Card tone="aloe" className="mt-6 p-6">
             <Pill label="분석 완료 · 데모 결과" tone="dark" />
-            <Text className="mt-7 text-[32px] font-light leading-9 tracking-tight text-ink">
+            <Text className="mt-7 text-[32px] font-light leading-9 tracking-tight text-white">
               피부결은 편안해졌고,{`\n`}건조 위험은 높아졌어요.
             </Text>
-            <Text className="mt-4 text-sm leading-5 text-muted">
+            <Text className="mt-4 text-sm leading-5 text-white/80">
               {dashboard.reason}
             </Text>
           </Card>

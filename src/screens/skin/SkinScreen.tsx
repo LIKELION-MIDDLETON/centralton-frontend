@@ -32,14 +32,14 @@ export function SkinScreen({ controller }: SkinScreenProps) {
       <Card tone="aloe" className="mt-6 p-6">
         <View className="flex-row items-start justify-between">
           <Pill label="4주 기록" tone="dark" />
-          <Text className="text-xs font-semibold text-ink">
+          <Text className="text-xs font-semibold text-white">
             신뢰도 평균 86%
           </Text>
         </View>
-        <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-ink">
+        <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
           붉어짐은 줄고,{`\n`}피부결은 안정되고 있어요.
         </Text>
-        <Text className="mt-4 text-sm leading-5 text-muted">
+        <Text className="mt-4 text-sm leading-5 text-white/80">
           이번 주 건조 위험 상승은 날씨 변화에 따른 추정치예요. 수분을 직접
           측정한 값은 아닙니다.
         </Text>
@@ -73,7 +73,7 @@ export function SkinScreen({ controller }: SkinScreenProps) {
             </View>
             <View className="mt-5 h-2 overflow-hidden rounded-full bg-zinc-100">
               <View
-                className="h-full rounded-full bg-ink"
+                className="h-full rounded-full bg-aloe"
                 style={{ width: `${metric.value}%` }}
               />
             </View>
@@ -117,9 +117,9 @@ export function SkinScreen({ controller }: SkinScreenProps) {
             surveySummaryItems.map(item => (
               <View
                 key={item.key}
-                className="rounded-full bg-cream/90 px-3 py-2"
+                className="rounded-full border border-aloe bg-pistachio px-3 py-2"
               >
-                <Text className="text-xs font-semibold text-ink">
+                <Text className="text-xs font-semibold text-aloe">
                   {item.label}
                 </Text>
               </View>

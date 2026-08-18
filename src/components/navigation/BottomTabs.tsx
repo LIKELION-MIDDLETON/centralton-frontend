@@ -20,16 +20,13 @@ export function BottomTabs({ activeTab, onChange }: BottomTabsProps) {
             accessibilityLabel={`${tab.label} 탭`}
             onPress={() => onChange(tab.key)}
             testID={`tab-${tab.key}`}
-            className="min-h-12 flex-1 items-center justify-center"
+            className={`mx-1 min-h-12 flex-1 items-center justify-center rounded-full border ${
+              active ? 'border-aloe bg-aloe' : 'border-aloe bg-pistachio'
+            }`}
           >
-            <View
-              className={`mb-1 h-1.5 w-1.5 rounded-full ${
-                active ? 'bg-olive' : 'bg-transparent'
-              }`}
-            />
             <Text
               className={`text-[13px] ${
-                active ? 'font-semibold text-ink' : 'font-medium text-zinc-500'
+                active ? 'font-semibold text-white' : 'font-medium text-aloe'
               }`}
             >
               {tab.label}

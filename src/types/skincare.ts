@@ -41,6 +41,18 @@ export interface ProductModule {
   role: string;
   count: number;
   owned?: boolean;
+  summary: string;
+  howToUse: string;
+  expectedEffect: string;
+  products: ModuleProduct[];
+}
+
+export interface ModuleProduct {
+  id: string;
+  name: string;
+  brand: string;
+  description: string;
+  price: number;
 }
 
 export interface DashboardData {

@@ -317,8 +317,8 @@ Typography is split across three families. **Neue Haas Grotesk Display** at thin
 The onboarding survey is the deliberate expressive peak of the application. It remains an `Operate` surface: maximalism comes from functional hierarchy, not decoration.
 
 - Each of the six questions owns one screen state. A large `01 / 06` progression mark is functional wayfinding, not a decorative section number.
-- Hero polarity alternates between `{colors.canvas-night}` and `{colors.aloe-10}`. Both states use white primary type; black states retain olive progress while aloe states use white progress.
-- Options form one continuous stack. Selected rows use `{colors.olive-core}` with white type; unselected rows use `{colors.pistachio-10}`, an olive border, and olive type. The explicit `선택됨` label ensures selection is never color-only.
+- The conversation body stays white and records completed question/answer turns as cream and pistachio bubbles. The fixed lower sheet holds the current choices so long labels never push the primary action below the fold.
+- Answer options are compact chips. Selected chips use `{colors.olive-core}` with white type; unselected chips use `{colors.pistachio-10}`, an olive border, and olive type. The explicit `선택됨` accessibility state ensures selection is never color-only.
 - Single-choice questions use radio semantics and replace the previous value. Multiple-choice questions use checkbox semantics; `없음` or `해당 없음` options are exclusive.
 - The primary action uses green with white type. Back uses a pistachio pill with a green border and green type; mandatory questions do not expose a skip action.
 - The final diagnosis question is single-choice by construction. Choosing `기타` reveals a cream-on-pistachio text-entry region.
@@ -331,6 +331,8 @@ The onboarding survey is the deliberate expressive peak of the application. It r
 - The bottom navigation and profile entry remain hidden until the kit recommendation has been acknowledged.
 - The front-photo step uses a regular symmetrical face guide. The organic frame must never become a camera mask or alignment guide.
 - The kit result leads with three recommendations — core, adaptive, and emergency — before supporting metrics. It says recommendation and visual estimate, never diagnosis, prescription, or guaranteed effect.
+- Every recommendation module is a drill-in target. Its detail surface explains how to use it, the expected benefit in non-diagnostic language, and each included product before the cart flow begins.
+- Cart flow uses two steps: choose `2주분` or `4주분`, then choose all or only some products. The final action returns to the app with the selected demo configuration visible in the weekly pack.
 
 ## Typography
 

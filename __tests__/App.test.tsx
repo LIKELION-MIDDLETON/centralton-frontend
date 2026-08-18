@@ -64,6 +64,12 @@ test('기존 회원은 로그인하면 바로 메인 기능을 사용한다', as
   expect(renderer.root.findByProps({ testID: 'tab-today' })).toBeTruthy();
   await press(renderer, 'tab-pack');
   expect(renderer.root.findByProps({ testID: 'toggle-owned' })).toBeTruthy();
+  await press(renderer, 'pack-module-core-cream');
+  expect(
+    renderer.root.findByProps({ testID: 'module-detail-screen' }),
+  ).toBeTruthy();
+  await press(renderer, 'module-detail-back');
+  expect(renderer.root.findByProps({ testID: 'toggle-owned' })).toBeTruthy();
   await press(renderer, 'tab-skin');
   expect(
     renderer.root.findByProps({ testID: 'tab-skin' }).props.accessibilityState
@@ -87,6 +93,9 @@ test('회원가입 후 필수 설문·정면 1장·키트 추천을 모두 마�
       .findAllByProps({ testID: 'survey-next' })
       .some(node => node.props.accessibilityState?.disabled),
   ).toBe(true);
+  expect(
+    renderer.root.findByProps({ testID: 'survey-answer-drawer' }),
+  ).toBeTruthy();
   expect(renderer.root.findAllByProps({ testID: 'survey-skip' })).toHaveLength(
     0,
   );
@@ -132,7 +141,20 @@ test('회원가입 후 필수 설문·정면 1장·키트 추천을 모두 마�
     renderer.root.findByProps({ testID: 'kit-recommendation-screen' }),
   ).toBeTruthy();
   expect(renderer.root.findAllByProps({ testID: 'tab-today' })).toHaveLength(0);
-  await press(renderer, 'start-app');
+  await press(renderer, 'kit-module-core-cream');
+  expect(
+    renderer.root.findByProps({ testID: 'module-detail-screen' }),
+  ).toBeTruthy();
+  await press(renderer, 'add-module');
+  expect(
+    renderer.root.findByProps({ testID: 'purchase-duration-screen' }),
+  ).toBeTruthy();
+  await press(renderer, 'purchase-duration-2weeks');
+  expect(
+    renderer.root.findByProps({ testID: 'purchase-products-screen' }),
+  ).toBeTruthy();
+  await press(renderer, 'purchase-product-core-cream-mask');
+  await press(renderer, 'add-selected-products');
   expect(renderer.root.findByProps({ testID: 'tab-today' })).toBeTruthy();
   jest.useRealTimers();
 });

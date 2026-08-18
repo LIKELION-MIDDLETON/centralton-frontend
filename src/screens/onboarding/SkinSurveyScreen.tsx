@@ -1,6 +1,5 @@
-import { ScrollView, Text, TextInput, View } from 'react-native';
-import { SurveyOptionRow } from '../../components/survey/SurveyOptionRow';
-import { Button } from '../../components/ui/Button';
+import { useEffect, useRef, type ElementRef } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
 import { surveyQuestions } from '../../mocks/survey';
 
@@ -20,161 +19,204 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
     nextSurveyQuestion,
     completeSurvey,
   } = controller;
+  const chatRef = useRef<ElementRef<typeof ScrollView>>(null);
   const question = surveyQuestions[surveyIndex];
   const selectedAnswers = surveyAnswers[question.id];
   const selectedTextOption = question.options.find(
     option => option.requiresText && selectedAnswers.includes(option.id),
   );
-  const textInputIncomplete = Boolean(
-    selectedTextOption && !surveyOtherDiagnosis.trim(),
-  );
   const finalQuestion = surveyIndex === surveyQuestions.length - 1;
-  const darkHero = surveyIndex % 2 === 0;
+
+  useEffect(() => {
+    requestAnimationFrame(() =>
+      chatRef.current?.scrollToEnd({ animated: true }),
+    );
+  }, [surveyIndex, selectedAnswers.length]);
+
+  const answerLabels = (index: number) => {
+    const item = surveyQuestions[index];
+    const answers = surveyAnswers[item.id];
+    return answers
+      .map(
+        answerId => item.options.find(option => option.id === answerId)?.label,
+      )
+      .filter(Boolean)
+      .join(' · ');
+  };
 
   return (
-    <View className="w-full max-w-[640px] flex-1 self-center bg-white">
+    <View
+      testID="survey-screen"
+      className="w-full max-w-[640px] flex-1 self-center bg-white"
+    >
+      <View className="flex-row items-center justify-between px-5 pb-3 pt-5">
+        <Text className="text-base font-bold tracking-tight text-ink">
+          Morrow
+        </Text>
+        <View className="rounded-full border border-aloe bg-aloe px-3 py-2">
+          <Text className="text-xs font-semibold text-white">
+            피부 프로필 · {surveyIndex + 1}/{surveyQuestions.length}
+          </Text>
+        </View>
+      </View>
+
       <ScrollView
-        key={question.id}
-        className="flex-1 bg-white"
-        contentContainerClassName="pb-6"
-        keyboardShouldPersistTaps="handled"
+        ref={chatRef}
+        className="flex-1"
+        contentContainerClassName="px-5 pb-6 pt-4"
         showsVerticalScrollIndicator={false}
       >
-        <View
-          className={`mx-5 mt-5 overflow-hidden rounded-[32px] p-6 ${
-            darkHero ? 'bg-ink' : 'bg-aloe'
-          }`}
-        >
-          <View className="flex-row items-start justify-between">
-            <View className="flex-row items-end">
-              <Text
-                className={`text-[68px] font-light leading-[72px] tracking-[-2px] ${
-                  darkHero ? 'text-olive' : 'text-white'
-                }`}
-              >
-                {String(surveyIndex + 1).padStart(2, '0')}
+        <View className="mb-5 max-w-[86%] self-start rounded-[24px] rounded-tl-md bg-ink px-5 py-4">
+          <Text className="text-xs font-semibold text-olive">MORROW 상담</Text>
+          <Text className="mt-2 text-base leading-6 text-white">
+            가입을 위해 피부 프로필을 차근차근 확인할게요. 아래 드로어에서 답을
+            골라주세요.
+          </Text>
+        </View>
+
+        {surveyQuestions.slice(0, surveyIndex).map((item, index) => (
+          <View key={item.id} className="mb-5">
+            <View className="max-w-[88%] self-start rounded-[22px] rounded-tl-md bg-cream px-5 py-4">
+              <Text className="text-xs font-semibold text-muted">
+                질문 {index + 1}
               </Text>
-              <Text className="mb-2 ml-2 text-base font-semibold text-white">
-                / {String(surveyQuestions.length).padStart(2, '0')}
+              <Text className="mt-1 text-sm leading-5 text-ink">
+                {item.prompt}
               </Text>
             </View>
-            <View
-              className={`rounded-full px-3 py-2 ${
-                darkHero
-                  ? 'border border-white/20 bg-white/10'
-                  : 'border border-white/60 bg-white/15'
-              }`}
-            >
-              <Text className="text-xs font-semibold text-white">
-                {question.mode === 'single' ? '하나 선택' : '복수 선택'} · 필수
+            <View className="mt-2 max-w-[82%] self-end rounded-[22px] rounded-tr-md bg-pistachio px-5 py-4">
+              <Text className="text-sm font-semibold leading-5 text-aloe">
+                {answerLabels(index)}
               </Text>
             </View>
           </View>
+        ))}
 
-          <Text className="mt-8 text-[34px] font-light leading-10 tracking-tight text-white">
+        <View className="max-w-[92%] self-start rounded-[26px] rounded-tl-md bg-aloe px-5 py-5">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs font-semibold text-white">
+              질문 {surveyIndex + 1} · 필수
+            </Text>
+            <Text className="text-xs font-semibold text-white">
+              {question.mode === 'single' ? '하나 선택' : '복수 선택'}
+            </Text>
+          </View>
+          <Text className="mt-3 text-[25px] font-light leading-8 tracking-tight text-white">
             {question.prompt}
           </Text>
-
-          <View className="mt-8 flex-row gap-2">
-            {surveyQuestions.map((item, index) => (
-              <View
-                key={item.id}
-                className={`h-2 flex-1 rounded-full ${
-                  index <= surveyIndex
-                    ? darkHero
-                      ? 'bg-olive'
-                      : 'bg-white'
-                    : darkHero
-                    ? 'bg-white/20'
-                    : 'bg-white/40'
-                }`}
-              />
-            ))}
-          </View>
-        </View>
-
-        <View className="px-5">
-          <View className="my-5 flex-row items-center justify-between">
-            <Text className="text-sm font-semibold text-ink">
-              {selectedAnswers.length > 0
-                ? `${selectedAnswers.length}개 선택됨`
-                : '아직 선택하지 않았어요'}
-            </Text>
-            <Text className="text-xs font-medium text-muted">
-              답변해야 다음으로 갈 수 있어요
-            </Text>
-          </View>
-
-          <View className="overflow-hidden rounded-[24px] border border-aloe">
-            {question.options.map((option, index) => (
-              <SurveyOptionRow
-                key={option.id}
-                index={index}
-                label={option.label}
-                selected={selectedAnswers.includes(option.id)}
-                mode={question.mode}
-                onPress={() => toggleSurveyAnswer(question, option)}
-                testID={`survey-option-${question.id}-${option.id}`}
-              />
-            ))}
-          </View>
-
-          {selectedTextOption ? (
-            <View className="mt-4 rounded-[24px] bg-pistachio p-5">
-              <Text className="text-sm font-semibold text-ink">
-                {selectedTextOption.inputLabel ?? '직접 입력'}
-              </Text>
-              <TextInput
-                accessibilityLabel="기타 피부 질환 입력"
-                value={surveyOtherDiagnosis}
-                onChangeText={setSurveyOtherDiagnosis}
-                placeholder={
-                  selectedTextOption.inputPlaceholder ?? '내용을 입력해 주세요'
-                }
-                placeholderTextColor="#77756c"
-                className="mt-3 min-h-12 rounded-2xl border border-line bg-white px-4 text-base text-ink"
-              />
-              <Text className="mt-2 text-xs leading-4 text-muted">
-                진단받은 질환명을 입력해야 설문을 완료할 수 있어요.
-              </Text>
-            </View>
-          ) : null}
-
-          {question.id === 'diagnosis' ? (
-            <View className="mt-4 rounded-[20px] bg-ink px-5 py-4">
-              <Text className="text-sm font-semibold leading-5 text-white">
-                이 문항은 한 가지만 선택할 수 있어요. 여러 질환이 있다면 현재
-                가장 관리가 필요한 항목을 골라주세요.
-              </Text>
-            </View>
-          ) : null}
-
-          <Text className="mt-5 text-center text-xs leading-4 text-zinc-500">
-            모든 문항은 필수이며, 데모 루틴과 키트 구성에 사용됩니다.
+          <Text className="mt-3 text-sm leading-5 text-white">
+            아래 선택지에서 답을 골라주세요.
           </Text>
         </View>
+
+        {selectedAnswers.length > 0 ? (
+          <View className="mt-2 max-w-[82%] self-end rounded-[22px] rounded-tr-md border border-aloe bg-pistachio px-5 py-4">
+            <Text className="text-xs font-semibold text-aloe">현재 선택</Text>
+            <Text className="mt-1 text-sm font-semibold leading-5 text-aloe">
+              {answerLabels(surveyIndex)}
+            </Text>
+          </View>
+        ) : null}
       </ScrollView>
 
-      <View className="border-t border-line bg-white px-5 pb-2 pt-3">
-        <View className="flex-row gap-3">
-          <View className="flex-1">
-            <Button
-              variant="outline"
-              onPress={previousSurveyQuestion}
-              testID="survey-back"
-            >
-              {surveyIndex === 0 ? '가입 중단' : '이전 문항'}
-            </Button>
+      <View
+        testID="survey-answer-drawer"
+        className="max-h-[48%] rounded-t-[30px] border-t border-line bg-cream px-5 pb-3 pt-3"
+      >
+        <View className="mb-3 h-1 w-10 self-center rounded-full bg-line" />
+        <View className="flex-row items-center justify-between">
+          <Text className="text-base font-semibold text-ink">답변 선택</Text>
+          <Text className="text-xs font-medium text-muted">
+            {selectedAnswers.length > 0
+              ? `${selectedAnswers.length}개 선택됨`
+              : '아직 선택하지 않았어요'}
+          </Text>
+        </View>
+
+        <ScrollView
+          className="mt-3 max-h-[185px]"
+          contentContainerClassName="flex-row flex-wrap gap-2 pb-2"
+          nestedScrollEnabled
+          showsVerticalScrollIndicator={false}
+        >
+          {question.options.map((option, index) => {
+            const selected = selectedAnswers.includes(option.id);
+            return (
+              <Pressable
+                key={option.id}
+                accessibilityRole={
+                  question.mode === 'single' ? 'radio' : 'checkbox'
+                }
+                accessibilityState={{ checked: selected, selected }}
+                accessibilityLabel={`${option.label}${
+                  selected ? ', 선택됨' : ''
+                }`}
+                onPress={() => toggleSurveyAnswer(question, option)}
+                testID={`survey-option-${question.id}-${option.id}`}
+                className={`min-h-11 max-w-full rounded-full border px-4 py-2.5 ${
+                  selected ? 'border-aloe bg-aloe' : 'border-aloe bg-pistachio'
+                }`}
+              >
+                <Text
+                  className={`text-sm font-semibold ${
+                    selected ? 'text-white' : 'text-aloe'
+                  }`}
+                >
+                  {index + 1}. {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {selectedTextOption ? (
+          <View className="mt-2 rounded-[20px] bg-pistachio px-4 py-3">
+            <Text className="text-xs font-semibold text-aloe">
+              {selectedTextOption.inputLabel ?? '직접 입력'}
+            </Text>
+            <TextInput
+              accessibilityLabel="기타 피부 질환 입력"
+              testID="survey-other-diagnosis"
+              value={surveyOtherDiagnosis}
+              onChangeText={setSurveyOtherDiagnosis}
+              placeholder={
+                selectedTextOption.inputPlaceholder ?? '내용을 입력해 주세요'
+              }
+              placeholderTextColor="#5f5d55"
+              className="mt-2 min-h-11 rounded-full border border-aloe bg-white px-4 text-base text-ink"
+            />
           </View>
-          <View className="flex-[1.5]">
-            <Button
-              onPress={finalQuestion ? completeSurvey : nextSurveyQuestion}
-              testID={finalQuestion ? 'survey-complete' : 'survey-next'}
-              disabled={!currentSurveyValid || textInputIncomplete}
+        ) : null}
+
+        <View className="mt-3 flex-row gap-3">
+          <Pressable
+            accessibilityRole="button"
+            onPress={previousSurveyQuestion}
+            testID="survey-back"
+            className="min-h-12 flex-1 items-center justify-center rounded-full border border-aloe bg-pistachio px-4"
+          >
+            <Text className="text-sm font-semibold text-aloe">
+              {surveyIndex === 0 ? '가입 중단' : '이전 문항'}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !currentSurveyValid }}
+            disabled={!currentSurveyValid}
+            onPress={finalQuestion ? completeSurvey : nextSurveyQuestion}
+            testID={finalQuestion ? 'survey-complete' : 'survey-next'}
+            className={`min-h-12 flex-[1.5] items-center justify-center rounded-full border border-aloe px-4 ${
+              currentSurveyValid ? 'bg-aloe' : 'bg-pistachio opacity-40'
+            }`}
+          >
+            <Text
+              className={`text-sm font-semibold ${
+                currentSurveyValid ? 'text-white' : 'text-aloe'
+              }`}
             >
               {finalQuestion ? '설문 완료하고 촬영하기' : '다음 문항'}
-            </Button>
-          </View>
+            </Text>
+          </Pressable>
         </View>
       </View>
     </View>

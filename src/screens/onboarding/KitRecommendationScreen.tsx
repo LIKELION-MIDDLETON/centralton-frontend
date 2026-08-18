@@ -1,5 +1,4 @@
-import { ScrollView, Text, View } from 'react-native';
-import { Button } from '../../components/ui/Button';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
 
 interface KitRecommendationScreenProps {
@@ -92,9 +91,25 @@ export function KitRecommendationScreen({
               <Text className="mt-2 text-sm leading-5 text-muted">
                 {kit.body}
               </Text>
-              <Text className="mt-4 text-sm font-semibold text-ink">
-                {modules.map(module => module.name).join(' · ')}
-              </Text>
+              <View className="mt-4 gap-2">
+                {modules.map(module => (
+                  <Pressable
+                    key={module.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${module.name} 모듈 상세 보기`}
+                    onPress={() => controller.openModuleDetail(module.id)}
+                    testID={`kit-module-${module.id}`}
+                    className="flex-row items-center justify-between rounded-full border border-aloe bg-pistachio px-4 py-3"
+                  >
+                    <Text className="flex-1 pr-3 text-sm font-semibold text-aloe">
+                      {module.name}
+                    </Text>
+                    <Text className="text-xs font-semibold text-aloe">
+                      상세 보기 ›
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
           );
         })}
@@ -108,15 +123,12 @@ export function KitRecommendationScreen({
         </Text>
       </View>
 
-      <View className="mt-7">
-        <Button
-          onPress={controller.confirmKitRecommendation}
-          testID="start-app"
-        >
-          오늘 루틴 시작하기
-        </Button>
+      <View className="mt-6 rounded-[24px] border border-aloe bg-pistachio px-5 py-4">
+        <Text className="text-center text-sm font-semibold text-aloe">
+          모듈을 눌러 사용법과 제품 구성을 확인한 뒤 장바구니에 담아주세요.
+        </Text>
       </View>
-      <Text className="mt-4 text-center text-xs leading-4 text-zinc-500">
+      <Text className="mt-4 text-center text-xs leading-4 text-muted">
         시각적 특징 기반 데모 추천이며 진단·처방이 아닙니다.
       </Text>
     </ScrollView>

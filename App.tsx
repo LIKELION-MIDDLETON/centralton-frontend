@@ -22,6 +22,9 @@ import { ProfileScreen } from './src/screens/profile/ProfileScreen';
 import { AuthScreen } from './src/screens/auth/AuthScreen';
 import { InitialPhotoScreen } from './src/screens/onboarding/InitialPhotoScreen';
 import { KitRecommendationScreen } from './src/screens/onboarding/KitRecommendationScreen';
+import { ModuleDetailScreen } from './src/screens/purchase/ModuleDetailScreen';
+import { PurchaseDurationScreen } from './src/screens/purchase/PurchaseDurationScreen';
+import { PurchaseProductSelectionScreen } from './src/screens/purchase/PurchaseProductSelectionScreen';
 
 if (__DEV__) {
   LogBox.ignoreLogs(['Attempted to import the module']);
@@ -91,6 +94,30 @@ function ProductApp() {
         <Text className="mt-5 text-sm font-semibold text-ink">
           추천 키트와 오늘의 루틴을 준비하고 있어요
         </Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (controller.appStage === 'moduleDetail') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <ModuleDetailScreen controller={controller} />
+      </SafeAreaView>
+    );
+  }
+
+  if (controller.appStage === 'purchaseDuration') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <PurchaseDurationScreen controller={controller} />
+      </SafeAreaView>
+    );
+  }
+
+  if (controller.appStage === 'purchaseProducts') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <PurchaseProductSelectionScreen controller={controller} />
       </SafeAreaView>
     );
   }

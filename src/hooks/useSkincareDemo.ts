@@ -24,6 +24,11 @@ import type {
 import type { LoginInput, OnboardingStatus, SignupInput } from '../types/auth';
 import type { InitialPhotoStage } from '../types/onboarding';
 import type { UserProfile } from '../types/profile';
+import type {
+  CartSummary,
+  ModuleDetailSource,
+  PurchaseDuration,
+} from '../types/purchase';
 
 export type AppStage =
   | 'auth'
@@ -32,6 +37,9 @@ export type AppStage =
   | 'survey'
   | 'initialPhoto'
   | 'kitRecommendation'
+  | 'moduleDetail'
+  | 'purchaseDuration'
+  | 'purchaseProducts'
   | 'app'
   | 'profile';
 
@@ -87,6 +95,15 @@ export function useSkincareDemo(
   const [surveyOtherDiagnosis, setSurveyOtherDiagnosis] = useState('');
   const [initialPhotoStage, setInitialPhotoStage] =
     useState<InitialPhotoStage>('ready');
+  const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
+  const [moduleDetailSource, setModuleDetailSource] =
+    useState<ModuleDetailSource>('app');
+  const [purchaseDuration, setPurchaseDuration] =
+    useState<PurchaseDuration | null>(null);
+  const [selectedPurchaseProductIds, setSelectedPurchaseProductIds] = useState<
+    string[]
+  >([]);
+  const [cartSummary, setCartSummary] = useState<CartSummary | null>(null);
 
   const routine = useMemo(() => {
     if (!dashboard) {
@@ -327,10 +344,71 @@ export function useSkincareDemo(
     }
   };
 
-  const confirmKitRecommendation = () => {
-    if (!dashboard || !currentUser) {
+  const selectedModule = useMemo(
+    () =>
+      dashboard?.modules.find(module => module.id === selectedModuleId) ?? null,
+    [dashboard, selectedModuleId],
+  );
+
+  const openModuleDetail = (moduleId: string) => {
+    if (!dashboard?.modules.some(module => module.id === moduleId)) {
       return;
     }
+    setSelectedModuleId(moduleId);
+    setModuleDetailSource(
+      appStage === 'kitRecommendation' ? 'kitRecommendation' : 'app',
+    );
+    setAppStage('moduleDetail');
+  };
+
+  const closeModuleDetail = () => {
+    setAppStage(
+      moduleDetailSource === 'kitRecommendation' ? 'kitRecommendation' : 'app',
+    );
+  };
+
+  const openPurchaseDuration = () => {
+    if (!selectedModule) {
+      return;
+    }
+    setPurchaseDuration(null);
+    setSelectedPurchaseProductIds(
+      selectedModule.products.map(product => product.id),
+    );
+    setAppStage('purchaseDuration');
+  };
+
+  const backFromPurchaseDuration = () => setAppStage('moduleDetail');
+
+  const selectPurchaseDuration = (duration: PurchaseDuration) => {
+    setPurchaseDuration(duration);
+    setAppStage('purchaseProducts');
+  };
+
+  const backFromPurchaseProducts = () => setAppStage('purchaseDuration');
+
+  const togglePurchaseProduct = (productId: string) => {
+    setSelectedPurchaseProductIds(current =>
+      current.includes(productId)
+        ? current.filter(id => id !== productId)
+        : [...current, productId],
+    );
+  };
+
+  const addModuleToCart = () => {
+    if (
+      !selectedModule ||
+      !purchaseDuration ||
+      selectedPurchaseProductIds.length === 0
+    ) {
+      return;
+    }
+    setCartSummary({
+      moduleId: selectedModule.id,
+      duration: purchaseDuration,
+      productIds: selectedPurchaseProductIds,
+    });
+    setPackPrepared(true);
     setActiveTab('today');
     setAppStage('app');
   };
@@ -479,6 +557,11 @@ export function useSkincareDemo(
     setSurveyAnswers(createEmptySurveyAnswers());
     setSurveyOtherDiagnosis('');
     setInitialPhotoStage('ready');
+    setSelectedModuleId(null);
+    setModuleDetailSource('app');
+    setPurchaseDuration(null);
+    setSelectedPurchaseProductIds([]);
+    setCartSummary(null);
     setActionError(null);
     setDashboardError(false);
   };
@@ -542,7 +625,20 @@ export function useSkincareDemo(
     retakeInitialPhoto,
     backFromInitialPhoto,
     uploadInitialPhoto,
-    confirmKitRecommendation,
+    selectedModule,
+    selectedModuleId,
+    moduleDetailSource,
+    openModuleDetail,
+    closeModuleDetail,
+    purchaseDuration,
+    selectPurchaseDuration,
+    backFromPurchaseDuration,
+    selectedPurchaseProductIds,
+    togglePurchaseProduct,
+    backFromPurchaseProducts,
+    addModuleToCart,
+    openPurchaseDuration,
+    cartSummary,
   };
 }
 

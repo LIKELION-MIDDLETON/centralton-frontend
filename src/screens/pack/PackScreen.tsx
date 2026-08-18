@@ -16,6 +16,7 @@ export function PackScreen({ controller }: PackScreenProps) {
     setExcludeOwned,
     packPrepared,
     setPackPrepared,
+    cartSummary,
   } = controller;
 
   if (!dashboard) {
@@ -62,6 +63,23 @@ export function PackScreen({ controller }: PackScreenProps) {
           ))}
         </View>
       </Card>
+
+      {cartSummary ? (
+        <View className="mt-4 rounded-card border border-aloe bg-pistachio px-5 py-4">
+          <Text className="text-xs font-semibold text-aloe">
+            최근 담은 모듈
+          </Text>
+          <Text className="mt-1 text-base font-semibold text-aloe">
+            {dashboard.modules.find(
+              module => module.id === cartSummary.moduleId,
+            )?.name ?? '추천 모듈'}
+          </Text>
+          <Text className="mt-1 text-sm leading-5 text-aloe">
+            {cartSummary.duration === '4weeks' ? '4주분' : '2주분'} ·{' '}
+            {cartSummary.productIds.length}개 제품
+          </Text>
+        </View>
+      ) : null}
 
       <SectionTitle
         title="팩 구성"
@@ -113,8 +131,12 @@ export function PackScreen({ controller }: PackScreenProps) {
 
       <View className="overflow-hidden rounded-card border border-line bg-cream">
         {visibleModules.map((module, index) => (
-          <View
+          <Pressable
             key={module.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${module.name} 모듈 상세 보기`}
+            onPress={() => controller.openModuleDetail(module.id)}
+            testID={`pack-module-${module.id}`}
             className={`flex-row items-center px-5 py-5 ${
               index < visibleModules.length - 1 ? 'border-b border-line' : ''
             }`}
@@ -142,7 +164,7 @@ export function PackScreen({ controller }: PackScreenProps) {
                 제조사 밀봉 미니 · {module.count}회분
               </Text>
             </View>
-          </View>
+          </Pressable>
         ))}
       </View>
 

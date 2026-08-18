@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
-import { demoUserProfile } from '../../mocks/profile';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
 
 interface ProfileScreenProps {
@@ -17,7 +16,7 @@ interface ProfileScreenProps {
 }
 
 export function ProfileScreen({ controller }: ProfileScreenProps) {
-  const { surveySummaryItems } = controller;
+  const { currentUser, surveySummaryItems } = controller;
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener(
@@ -29,6 +28,10 @@ export function ProfileScreen({ controller }: ProfileScreenProps) {
     );
     return () => subscription.remove();
   }, [controller]);
+
+  if (!currentUser) {
+    return <View className="flex-1 bg-white" />;
+  }
 
   return (
     <ScrollView
@@ -73,21 +76,21 @@ export function ProfileScreen({ controller }: ProfileScreenProps) {
           <View className="flex-row items-start justify-between">
             <View className="h-16 w-16 items-center justify-center rounded-full border border-aloe bg-pistachio">
               <Text className="text-lg font-bold text-aloe">
-                {demoUserProfile.initials}
+                {currentUser.initials}
               </Text>
             </View>
             <View className="rounded-full border border-white bg-aloe px-3 py-2">
               <Text className="text-xs font-semibold text-white">
-                {demoUserProfile.accountLabel}
+                {currentUser.accountLabel}
               </Text>
             </View>
           </View>
           <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
-            {demoUserProfile.name}님의{`\n`}루틴 아카이브
+            {currentUser.name}님의{`\n`}루틴 아카이브
           </Text>
           <Text className="mt-4 text-sm leading-5 text-white">
-            현재 프로필과 진행 상태는 서버가 아닌 이 기기의 데모
-            세션에만 저장됩니다.
+            현재 프로필과 진행 상태는 서버가 아닌 이 기기의 데모 세션에만
+            저장됩니다.
           </Text>
         </View>
       </View>
@@ -99,7 +102,7 @@ export function ProfileScreen({ controller }: ProfileScreenProps) {
         <View className="border-b border-line pb-4">
           <Text className="text-xs font-semibold text-muted">이메일</Text>
           <Text className="mt-1 text-base font-semibold text-ink">
-            {demoUserProfile.email}
+            {currentUser.email}
           </Text>
         </View>
         <View className="pt-4">
@@ -140,14 +143,10 @@ export function ProfileScreen({ controller }: ProfileScreenProps) {
       <View className="mt-9 border-t border-line pt-7">
         <Text className="text-lg font-semibold text-ink">데모 세션 관리</Text>
         <Text className="mb-5 mt-2 text-sm leading-5 text-muted">
-          로그아웃하면 설문, 스캔, 루틴 완료, SOS 상태가 모두
-          초기화되어 처음부터 다시 테스트할 수 있어요.
+          로그아웃하면 설문, 스캔, 루틴 완료, SOS 상태가 모두 초기화되어
+          처음부터 다시 테스트할 수 있어요.
         </Text>
-        <Button
-          variant="outline"
-          onPress={controller.logout}
-          testID="logout"
-        >
+        <Button variant="outline" onPress={controller.logout} testID="logout">
           로그아웃
         </Button>
       </View>

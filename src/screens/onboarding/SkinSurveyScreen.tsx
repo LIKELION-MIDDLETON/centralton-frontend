@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, TextInput, View } from 'react-native';
 import { SurveyOptionRow } from '../../components/survey/SurveyOptionRow';
 import { Button } from '../../components/ui/Button';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
@@ -12,11 +12,11 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
   const {
     surveyIndex,
     surveyAnswers,
+    currentSurveyValid,
     surveyOtherDiagnosis,
     setSurveyOtherDiagnosis,
     toggleSurveyAnswer,
     previousSurveyQuestion,
-    skipSurveyQuestion,
     nextSurveyQuestion,
     completeSurvey,
   } = controller;
@@ -66,8 +66,7 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
               }`}
             >
               <Text className="text-xs font-semibold text-white">
-                {question.mode === 'single' ? '하나 선택' : '복수 선택'} ·
-                선택사항
+                {question.mode === 'single' ? '하나 선택' : '복수 선택'} · 필수
               </Text>
             </View>
           </View>
@@ -102,7 +101,7 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
                 : '아직 선택하지 않았어요'}
             </Text>
             <Text className="text-xs font-medium text-muted">
-              데모 답변이 미리 선택되어 있어요
+              답변해야 다음으로 갈 수 있어요
             </Text>
           </View>
 
@@ -136,7 +135,7 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
                 className="mt-3 min-h-12 rounded-2xl border border-line bg-white px-4 text-base text-ink"
               />
               <Text className="mt-2 text-xs leading-4 text-muted">
-                직접 입력하거나 아래에서 이 문항을 건너뛰어 주세요.
+                진단받은 질환명을 입력해야 설문을 완료할 수 있어요.
               </Text>
             </View>
           ) : null}
@@ -151,7 +150,7 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
           ) : null}
 
           <Text className="mt-5 text-center text-xs leading-4 text-zinc-500">
-            답변은 데모 루틴 개인화에만 사용되며 실제 서버로 전송되지 않습니다.
+            모든 문항은 필수이며, 데모 루틴과 키트 구성에 사용됩니다.
           </Text>
         </View>
       </ScrollView>
@@ -164,30 +163,19 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
               onPress={previousSurveyQuestion}
               testID="survey-back"
             >
-              {surveyIndex === 0 ? '동의 화면' : '이전 문항'}
+              {surveyIndex === 0 ? '가입 중단' : '이전 문항'}
             </Button>
           </View>
           <View className="flex-[1.5]">
             <Button
               onPress={finalQuestion ? completeSurvey : nextSurveyQuestion}
               testID={finalQuestion ? 'survey-complete' : 'survey-next'}
-              disabled={finalQuestion && textInputIncomplete}
+              disabled={!currentSurveyValid || textInputIncomplete}
             >
-              {finalQuestion ? '이 답변으로 시작하기' : '다음 문항'}
+              {finalQuestion ? '설문 완료하고 촬영하기' : '다음 문항'}
             </Button>
           </View>
         </View>
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={skipSurveyQuestion}
-          testID="survey-skip"
-          className="mt-1 min-h-12 items-center justify-center"
-        >
-          <Text className="text-sm font-semibold text-muted">
-            이 문항 건너뛰기
-          </Text>
-        </Pressable>
       </View>
     </View>
   );

@@ -320,9 +320,17 @@ The onboarding survey is the deliberate expressive peak of the application. It r
 - Hero polarity alternates between `{colors.canvas-night}` and `{colors.aloe-10}`. Both states use white primary type; black states retain olive progress while aloe states use white progress.
 - Options form one continuous stack. Selected rows use `{colors.olive-core}` with white type; unselected rows use `{colors.pistachio-10}`, an olive border, and olive type. The explicit `선택됨` label ensures selection is never color-only.
 - Single-choice questions use radio semantics and replace the previous value. Multiple-choice questions use checkbox semantics; `없음` or `해당 없음` options are exclusive.
-- The primary action uses green with white type. Back uses a pistachio pill with a green border and green type, while skip remains a quiet text action with a 48pt target.
+- The primary action uses green with white type. Back uses a pistachio pill with a green border and green type; mandatory questions do not expose a skip action.
 - The final diagnosis question is single-choice by construction. Choosing `기타` reveals a cream-on-pistachio text-entry region.
-- All six questions are optional, and the interface states that demo answers are local and not transmitted to a server.
+- All six questions are mandatory for a newly created account. Every question starts empty, the next action remains disabled until the current answer is valid, and a free-text diagnosis must contain non-whitespace content.
+
+## Account and Activation Flow
+
+- The root entry is an authentication choice, never the dashboard loading state. Returning members log in and enter the application directly.
+- New members follow one gated sequence: account creation → six required survey questions → one front-facing photo → transparent demo analysis → kit-group recommendation → application tabs.
+- The bottom navigation and profile entry remain hidden until the kit recommendation has been acknowledged.
+- The front-photo step uses a regular symmetrical face guide. The organic frame must never become a camera mask or alignment guide.
+- The kit result leads with three recommendations — core, adaptive, and emergency — before supporting metrics. It says recommendation and visual estimate, never diagnosis, prescription, or guaranteed effect.
 
 ## Typography
 
@@ -466,7 +474,7 @@ Photography is full-bleed with no border. On cinematic pages it escapes the cont
 
 ### Signature Components
 
-**Organic Profile Frame** — the account surface's single expressive break from the rectangular grid. Two offset layers use intentionally unequal corner radii: a solid `{colors.aloe-10}` foreground with white type and a quiet `{colors.pistachio-10}` outlined echo behind it. This adapts the reference image's loose subject silhouette without copying its person or turning routine cards into decorative blobs. Use it only for profile identity and the compact profile entry affordance; all task cards keep their regular geometry.
+**Organic Identity Frame** — the account entry and profile surfaces' expressive break from the rectangular grid. Two offset layers use intentionally unequal corner radii: a solid `{colors.aloe-10}` foreground with white type and a quiet `{colors.pistachio-10}` outlined echo behind it. This adapts the reference image's loose subject silhouette without copying its person or turning forms and task cards into decorative blobs. Use it only for authentication identity, profile identity, and the compact profile entry affordance; all inputs, camera guides, recommendation groups, and task cards keep regular geometry.
 
 **Cinematic Photography Layer** — full-bleed merchant photos on the hero. No overlay scrim, no text-on-image; instead, the type sits in clean negative space above or below the photo. The brand treats photography as an editorial spread, not as decoration.
 

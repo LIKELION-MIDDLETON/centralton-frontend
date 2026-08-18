@@ -1,9 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   demoSkincareService,
   type SkincareService,
 } from '../services/skincareService';
 import { demoSurveyAnswers, surveyQuestions } from '../mocks/survey';
+import { demoAuthService, type AuthService } from '../services/authService';
+import {
+  demoOnboardingService,
+  type OnboardingService,
+} from '../services/onboardingService';
 import type {
   DashboardData,
   FirewallResult,
@@ -16,9 +21,28 @@ import type {
   SurveyOption,
   SurveyQuestion,
 } from '../types/survey';
+import type { LoginInput, OnboardingStatus, SignupInput } from '../types/auth';
+import type { InitialPhotoStage } from '../types/onboarding';
+import type { UserProfile } from '../types/profile';
 
-export type AppStage = 'welcome' | 'consent' | 'survey' | 'app' | 'profile';
-type ProfileReturnStage = Exclude<AppStage, 'profile'>;
+export type AppStage =
+  | 'auth'
+  | 'login'
+  | 'signup'
+  | 'survey'
+  | 'initialPhoto'
+  | 'kitRecommendation'
+  | 'app'
+  | 'profile';
+
+const createEmptySurveyAnswers = (): SurveyAnswers => ({
+  skinType: [],
+  concerns: [],
+  duration: [],
+  areas: [],
+  reactivity: [],
+  diagnosis: [],
+});
 
 const createDemoSurveyAnswers = (): SurveyAnswers => ({
   skinType: [...demoSurveyAnswers.skinType],
@@ -31,11 +55,14 @@ const createDemoSurveyAnswers = (): SurveyAnswers => ({
 
 export function useSkincareDemo(
   service: SkincareService = demoSkincareService,
+  authService: AuthService = demoAuthService,
+  onboardingService: OnboardingService = demoOnboardingService,
 ) {
-  const [appStage, setAppStage] = useState<AppStage>('welcome');
+  const [appStage, setAppStage] = useState<AppStage>('auth');
   const sessionGeneration = useRef(0);
-  const [profileReturnStage, setProfileReturnStage] =
-    useState<ProfileReturnStage>('welcome');
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [dashboardError, setDashboardError] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -55,29 +82,11 @@ export function useSkincareDemo(
   const [packPrepared, setPackPrepared] = useState(false);
   const [surveyIndex, setSurveyIndex] = useState(0);
   const [surveyAnswers, setSurveyAnswers] = useState<SurveyAnswers>(
-    createDemoSurveyAnswers,
+    createEmptySurveyAnswers,
   );
   const [surveyOtherDiagnosis, setSurveyOtherDiagnosis] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    service
-      .getDashboard()
-      .then(data => {
-        if (active) {
-          setDashboard(data);
-          setDashboardError(false);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setDashboardError(true);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [service]);
+  const [initialPhotoStage, setInitialPhotoStage] =
+    useState<InitialPhotoStage>('ready');
 
   const routine = useMemo(() => {
     if (!dashboard) {
@@ -107,6 +116,113 @@ export function useSkincareDemo(
         }),
       ),
     [surveyAnswers, surveyOtherDiagnosis],
+  );
+
+  const openLogin = () => {
+    setAuthError(null);
+    setAppStage('login');
+  };
+
+  const openSignup = () => {
+    setAuthError(null);
+    setAppStage('signup');
+  };
+
+  const backToAuth = () => {
+    setAuthError(null);
+    setAppStage('auth');
+  };
+
+  const stageForStatus = (status: OnboardingStatus): AppStage => {
+    if (status === 'survey') {
+      return 'survey';
+    }
+    if (status === 'photo') {
+      return 'initialPhoto';
+    }
+    if (status === 'recommendation') {
+      return 'kitRecommendation';
+    }
+    return 'app';
+  };
+
+  const login = async (input: LoginInput) => {
+    const generation = sessionGeneration.current;
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const session = await authService.login(input);
+      if (generation !== sessionGeneration.current) {
+        return;
+      }
+      const nextStage = stageForStatus(session.onboardingStatus);
+      const needsDashboard =
+        nextStage === 'app' || nextStage === 'kitRecommendation';
+      const nextDashboard = needsDashboard
+        ? await service.getDashboard()
+        : null;
+      if (generation !== sessionGeneration.current) {
+        return;
+      }
+      setCurrentUser(session.user);
+      setSurveyAnswers(
+        session.onboardingStatus === 'complete'
+          ? createDemoSurveyAnswers()
+          : createEmptySurveyAnswers(),
+      );
+      setDashboard(nextDashboard);
+      setDashboardError(false);
+      setAppStage(nextStage);
+    } catch {
+      if (generation === sessionGeneration.current) {
+        setAuthError('로그인하지 못했어요. 입력 정보를 확인해 주세요.');
+      }
+    } finally {
+      if (generation === sessionGeneration.current) {
+        setAuthLoading(false);
+      }
+    }
+  };
+
+  const signup = async (input: SignupInput) => {
+    const generation = sessionGeneration.current;
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const session = await authService.signup(input);
+      if (generation !== sessionGeneration.current) {
+        return;
+      }
+      setCurrentUser(session.user);
+      setSurveyIndex(0);
+      setSurveyAnswers(createEmptySurveyAnswers());
+      setSurveyOtherDiagnosis('');
+      setInitialPhotoStage('ready');
+      setAppStage('survey');
+    } catch {
+      if (generation === sessionGeneration.current) {
+        setAuthError('계정을 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
+      }
+    } finally {
+      if (generation === sessionGeneration.current) {
+        setAuthLoading(false);
+      }
+    }
+  };
+
+  const isSurveyQuestionValid = (question: SurveyQuestion) => {
+    const selected = surveyAnswers[question.id];
+    if (selected.length === 0) {
+      return false;
+    }
+    const textOptionSelected = question.options.some(
+      option => option.requiresText && selected.includes(option.id),
+    );
+    return !textOptionSelected || Boolean(surveyOtherDiagnosis.trim());
+  };
+
+  const currentSurveyValid = isSurveyQuestionValid(
+    surveyQuestions[surveyIndex],
   );
 
   const toggleSurveyAnswer = (
@@ -145,32 +261,79 @@ export function useSkincareDemo(
 
   const previousSurveyQuestion = () => {
     if (surveyIndex === 0) {
-      setAppStage('consent');
+      logout();
       return;
     }
     setSurveyIndex(current => current - 1);
   };
 
   const nextSurveyQuestion = () => {
+    if (!currentSurveyValid) {
+      return;
+    }
     setSurveyIndex(current =>
       Math.min(current + 1, surveyQuestions.length - 1),
     );
   };
 
-  const skipSurveyQuestion = () => {
-    const question = surveyQuestions[surveyIndex];
-    setSurveyAnswers(current => ({ ...current, [question.id]: [] }));
-    if (question.id === 'diagnosis') {
-      setSurveyOtherDiagnosis('');
-    }
-    if (surveyIndex === surveyQuestions.length - 1) {
-      setAppStage('app');
+  const completeSurvey = () => {
+    if (!surveyQuestions.every(isSurveyQuestionValid)) {
       return;
     }
-    nextSurveyQuestion();
+    setInitialPhotoStage('ready');
+    setAppStage('initialPhoto');
   };
 
-  const completeSurvey = () => setAppStage('app');
+  const captureInitialPhoto = () => setInitialPhotoStage('captured');
+  const retakeInitialPhoto = () => setInitialPhotoStage('ready');
+
+  const backFromInitialPhoto = () => {
+    if (
+      initialPhotoStage === 'uploading' ||
+      initialPhotoStage === 'analyzing'
+    ) {
+      return;
+    }
+    setSurveyIndex(surveyQuestions.length - 1);
+    setAppStage('survey');
+  };
+
+  const uploadInitialPhoto = async () => {
+    if (initialPhotoStage !== 'captured' && initialPhotoStage !== 'error') {
+      return;
+    }
+    const generation = sessionGeneration.current;
+    setInitialPhotoStage('uploading');
+    try {
+      await onboardingService.uploadFrontPhoto();
+      if (generation !== sessionGeneration.current) {
+        return;
+      }
+      setInitialPhotoStage('analyzing');
+      const [, nextDashboard] = await Promise.all([
+        service.analyzeDemoScan(),
+        service.getDashboard(),
+      ]);
+      if (generation !== sessionGeneration.current) {
+        return;
+      }
+      setDashboard(nextDashboard);
+      setDashboardError(false);
+      setAppStage('kitRecommendation');
+    } catch {
+      if (generation === sessionGeneration.current) {
+        setInitialPhotoStage('error');
+      }
+    }
+  };
+
+  const confirmKitRecommendation = () => {
+    if (!dashboard || !currentUser) {
+      return;
+    }
+    setActiveTab('today');
+    setAppStage('app');
+  };
 
   const retryDashboard = async () => {
     setDashboardError(false);
@@ -286,19 +449,20 @@ export function useSkincareDemo(
   };
 
   const openProfile = () => {
-    if (appStage !== 'profile') {
-      setProfileReturnStage(appStage);
+    if (appStage === 'app' && currentUser) {
+      setAppStage('profile');
     }
-    setAppStage('profile');
   };
 
-  const closeProfile = () => setAppStage(profileReturnStage);
+  const closeProfile = () => setAppStage('app');
 
   const logout = () => {
     sessionGeneration.current += 1;
-    const generation = sessionGeneration.current;
-    setAppStage('welcome');
-    setProfileReturnStage('welcome');
+    setAppStage('auth');
+    setCurrentUser(null);
+    setAuthLoading(false);
+    setAuthError(null);
+    setDashboard(null);
     setActiveTab('today');
     setPeriod('morning');
     setCompletedSteps([]);
@@ -312,27 +476,23 @@ export function useSkincareDemo(
     setExcludeOwned(true);
     setPackPrepared(false);
     setSurveyIndex(0);
-    setSurveyAnswers(createDemoSurveyAnswers());
+    setSurveyAnswers(createEmptySurveyAnswers());
     setSurveyOtherDiagnosis('');
+    setInitialPhotoStage('ready');
     setActionError(null);
     setDashboardError(false);
-    service
-      .getDashboard()
-      .then(data => {
-        if (generation === sessionGeneration.current) {
-          setDashboard(data);
-        }
-      })
-      .catch(() => {
-        if (generation === sessionGeneration.current) {
-          setDashboardError(true);
-        }
-      });
   };
 
   return {
     appStage,
-    setAppStage,
+    currentUser,
+    authLoading,
+    authError,
+    openLogin,
+    openSignup,
+    backToAuth,
+    login,
+    signup,
     openProfile,
     closeProfile,
     logout,
@@ -372,11 +532,17 @@ export function useSkincareDemo(
     surveyOtherDiagnosis,
     setSurveyOtherDiagnosis,
     surveySummaryItems,
+    currentSurveyValid,
     toggleSurveyAnswer,
     previousSurveyQuestion,
     nextSurveyQuestion,
-    skipSurveyQuestion,
     completeSurvey,
+    initialPhotoStage,
+    captureInitialPhoto,
+    retakeInitialPhoto,
+    backFromInitialPhoto,
+    uploadInitialPhoto,
+    confirmKitRecommendation,
   };
 }
 

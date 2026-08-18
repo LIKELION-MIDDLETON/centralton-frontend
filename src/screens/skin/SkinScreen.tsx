@@ -126,7 +126,7 @@ export function SkinScreen({ controller }: SkinScreenProps) {
             ))
           ) : (
             <Text className="text-sm leading-5 text-muted">
-              선택한 프로필 정보가 없어요. 설문을 건너뛴 상태입니다.
+              등록된 피부 프로필 정보가 없어요.
             </Text>
           )}
         </View>

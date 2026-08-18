@@ -46,12 +46,14 @@ export function TodayScreen({ controller }: TodayScreenProps) {
             {dashboard.dateLabel}
           </Text>
           <Text className="mt-1 text-[30px] font-light tracking-tight text-ink">
-            좋은 아침이에요, {dashboard.userName}님
+            좋은 아침이에요,{' '}
+            {controller.currentUser?.name ?? dashboard.userName}님
           </Text>
         </View>
         <ProfileShortcut
           onPress={controller.openProfile}
           testID="open-profile-app"
+          initials={controller.currentUser?.initials}
         />
       </View>
 

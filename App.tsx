@@ -17,9 +17,11 @@ import { PackScreen } from './src/screens/pack/PackScreen';
 import { ScanScreen } from './src/screens/scan/ScanScreen';
 import { SkinScreen } from './src/screens/skin/SkinScreen';
 import { TodayScreen } from './src/screens/today/TodayScreen';
-import { WelcomeScreen } from './src/screens/onboarding/WelcomeScreen';
 import { SkinSurveyScreen } from './src/screens/onboarding/SkinSurveyScreen';
 import { ProfileScreen } from './src/screens/profile/ProfileScreen';
+import { AuthScreen } from './src/screens/auth/AuthScreen';
+import { InitialPhotoScreen } from './src/screens/onboarding/InitialPhotoScreen';
+import { KitRecommendationScreen } from './src/screens/onboarding/KitRecommendationScreen';
 
 if (__DEV__) {
   LogBox.ignoreLogs(['Attempted to import the module']);
@@ -27,6 +29,42 @@ if (__DEV__) {
 
 function ProductApp() {
   const controller = useSkincareDemo();
+
+  if (
+    controller.appStage === 'auth' ||
+    controller.appStage === 'login' ||
+    controller.appStage === 'signup'
+  ) {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <AuthScreen key={controller.appStage} controller={controller} />
+      </SafeAreaView>
+    );
+  }
+
+  if (controller.appStage === 'survey') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <SkinSurveyScreen controller={controller} />
+      </SafeAreaView>
+    );
+  }
+
+  if (controller.appStage === 'initialPhoto') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <InitialPhotoScreen controller={controller} />
+      </SafeAreaView>
+    );
+  }
+
+  if (controller.appStage === 'profile') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <ProfileScreen controller={controller} />
+      </SafeAreaView>
+    );
+  }
 
   if (controller.dashboardError) {
     return (
@@ -51,41 +89,16 @@ function ProductApp() {
           <View className="h-3 w-3 rounded-full bg-ink" />
         </View>
         <Text className="mt-5 text-sm font-semibold text-ink">
-          오늘의 루틴을 준비하고 있어요
+          추천 키트와 오늘의 루틴을 준비하고 있어요
         </Text>
       </SafeAreaView>
     );
   }
 
-  if (controller.appStage === 'survey') {
+  if (controller.appStage === 'kitRecommendation') {
     return (
       <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
-        <SkinSurveyScreen controller={controller} />
-      </SafeAreaView>
-    );
-  }
-
-  if (controller.appStage === 'profile') {
-    return (
-      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
-        <ProfileScreen controller={controller} />
-      </SafeAreaView>
-    );
-  }
-
-  if (controller.appStage !== 'app') {
-    return (
-      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
-        <WelcomeScreen
-          step={controller.appStage}
-          onContinue={() =>
-            controller.setAppStage(
-              controller.appStage === 'welcome' ? 'consent' : 'welcome',
-            )
-          }
-          onComplete={() => controller.setAppStage('survey')}
-          onOpenProfile={controller.openProfile}
-        />
+        <KitRecommendationScreen controller={controller} />
       </SafeAreaView>
     );
   }

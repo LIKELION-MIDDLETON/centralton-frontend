@@ -1,0 +1,177 @@
+import type { DashboardData, FirewallResult } from '../types/skincare';
+
+export const demoDashboard: DashboardData = {
+  userName: '서윤',
+  dateLabel: '8월 17일 · 월요일',
+  reason:
+    '어제보다 습도가 18% 낮아져 보습 단계를 하나 늘리고, 장벽 제품을 충분히 사용합니다.',
+  morning: [
+    {
+      id: 'am-cleanser',
+      order: 1,
+      category: '세안',
+      product: '라운드랩 약산성 클렌저',
+      instruction: '미온수로 30초, 볼은 가볍게',
+    },
+    {
+      id: 'am-serum',
+      order: 2,
+      category: '진정',
+      product: '토리든 밸런스 세럼',
+      instruction: '양 볼과 이마에 한 방울씩',
+      wait: '60초 기다리기',
+      new: true,
+    },
+    {
+      id: 'am-cream',
+      order: 3,
+      category: '보습',
+      product: '에스트라 장벽 크림',
+      instruction: '완두콩 한 알 크기로 얇게',
+    },
+    {
+      id: 'am-sun',
+      order: 4,
+      category: 'UV',
+      product: '라운드랩 자작나무 선크림',
+      instruction: '얼굴과 목에 두 손가락 길이',
+    },
+  ],
+  evening: [
+    {
+      id: 'pm-cleanser',
+      order: 1,
+      category: '세안',
+      product: '라운드랩 약산성 클렌저',
+      instruction: '미온수로 40초, 문지르지 않기',
+    },
+    {
+      id: 'pm-aha',
+      order: 2,
+      category: '각질 케어',
+      product: 'AHA 리파이닝 토너',
+      instruction: '화장솜 없이 이마와 코에만 얇게',
+      wait: '60초 기다리기',
+    },
+    {
+      id: 'pm-cream',
+      order: 3,
+      category: '장벽',
+      product: '에스트라 장벽 크림',
+      instruction: '건조한 부위에 한 번 더 덧바르기',
+    },
+  ],
+  recovery: [
+    {
+      id: 'recovery-cleanser',
+      order: 1,
+      category: '세안',
+      product: '라운드랩 약산성 클렌저',
+      instruction: '미온수로 짧게, 문지르지 않기',
+    },
+    {
+      id: 'recovery-ampoule',
+      order: 2,
+      category: '진정',
+      product: '센텔라 회복 앰플',
+      instruction: '붉어진 볼부터 두 방울씩',
+      wait: '90초 기다리기',
+    },
+    {
+      id: 'recovery-cream',
+      order: 3,
+      category: '장벽',
+      product: '에스트라 장벽 크림',
+      instruction: '건조한 부위에 한 번 더 덧바르기',
+    },
+  ],
+  forecast: [
+    { day: '오늘', weather: '맑음', temperature: 28, uv: 7, risk: 'uv' },
+    { day: '화', weather: '구름', temperature: 27, uv: 5, risk: 'calm' },
+    { day: '수', weather: '비', temperature: 24, uv: 2, risk: 'calm' },
+    { day: '목', weather: '맑음', temperature: 29, uv: 8, risk: 'uv' },
+    { day: '금', weather: '건조', temperature: 30, uv: 7, risk: 'dry' },
+  ],
+  metrics: [
+    {
+      key: 'redness',
+      label: '홍조',
+      value: 38,
+      change: -8,
+      confidence: 92,
+      kind: 'visual',
+    },
+    {
+      key: 'texture',
+      label: '피부결',
+      value: 72,
+      change: 5,
+      confidence: 89,
+      kind: 'visual',
+    },
+    {
+      key: 'pores',
+      label: '모공',
+      value: 44,
+      change: -2,
+      confidence: 86,
+      kind: 'visual',
+    },
+    {
+      key: 'dryness',
+      label: '건조 위험',
+      value: 68,
+      change: 12,
+      confidence: 78,
+      kind: 'estimated',
+    },
+  ],
+  modules: [
+    {
+      id: 'core-clean',
+      name: '약산성 클렌저',
+      role: '코어',
+      count: 7,
+      owned: true,
+    },
+    { id: 'core-cream', name: '장벽 보습 크림', role: '코어', count: 7 },
+    { id: 'adapt-calm', name: '센텔라 진정 앰플', role: '적응', count: 4 },
+    { id: 'adapt-uv', name: 'UV 쉴드', role: '적응', count: 5 },
+    { id: 'rescue', name: 'SOS 회복 밤', role: '비상', count: 2 },
+  ],
+};
+
+export const demoFirewallResult: FirewallResult = {
+  productName: '레티놀 0.3% 리뉴 세럼',
+  status: 'caution',
+  summary: '오늘 저녁에는 함께 사용하지 않는 편이 안전해요.',
+  detail:
+    '최근 붉어짐 피드백과 이번 주 건조 위험을 고려해 각질 케어 토너와 같은 날 사용하지 않도록 조정합니다.',
+  pausedProduct: 'AHA 리파이닝 토너',
+  replacement: '센텔라 진정 앰플',
+  adjustedEvening: [
+    {
+      id: 'pm-cleanser',
+      order: 1,
+      category: '세안',
+      product: '라운드랩 약산성 클렌저',
+      instruction: '미온수로 40초, 문지르지 않기',
+    },
+    {
+      id: 'pm-ampoule',
+      order: 2,
+      category: '진정',
+      product: '센텔라 진정 앰플',
+      instruction: '붉어진 볼부터 가볍게 눌러 바르기',
+      wait: '90초 기다리기',
+      new: true,
+    },
+    {
+      id: 'pm-cream',
+      order: 3,
+      category: '장벽',
+      product: '에스트라 장벽 크림',
+      instruction: '건조한 부위에 한 번 더 덧바르기',
+    },
+  ],
+};

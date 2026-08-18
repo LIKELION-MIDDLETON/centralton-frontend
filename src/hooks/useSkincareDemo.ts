@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   demoSkincareService,
   type SkincareService,
@@ -17,12 +17,25 @@ import type {
   SurveyQuestion,
 } from '../types/survey';
 
-export type AppStage = 'welcome' | 'consent' | 'survey' | 'app';
+export type AppStage = 'welcome' | 'consent' | 'survey' | 'app' | 'profile';
+type ProfileReturnStage = Exclude<AppStage, 'profile'>;
+
+const createDemoSurveyAnswers = (): SurveyAnswers => ({
+  skinType: [...demoSurveyAnswers.skinType],
+  concerns: [...demoSurveyAnswers.concerns],
+  duration: [...demoSurveyAnswers.duration],
+  areas: [...demoSurveyAnswers.areas],
+  reactivity: [...demoSurveyAnswers.reactivity],
+  diagnosis: [...demoSurveyAnswers.diagnosis],
+});
 
 export function useSkincareDemo(
   service: SkincareService = demoSkincareService,
 ) {
   const [appStage, setAppStage] = useState<AppStage>('welcome');
+  const sessionGeneration = useRef(0);
+  const [profileReturnStage, setProfileReturnStage] =
+    useState<ProfileReturnStage>('welcome');
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [dashboardError, setDashboardError] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -41,14 +54,9 @@ export function useSkincareDemo(
   const [excludeOwned, setExcludeOwned] = useState(true);
   const [packPrepared, setPackPrepared] = useState(false);
   const [surveyIndex, setSurveyIndex] = useState(0);
-  const [surveyAnswers, setSurveyAnswers] = useState<SurveyAnswers>(() => ({
-    skinType: [...demoSurveyAnswers.skinType],
-    concerns: [...demoSurveyAnswers.concerns],
-    duration: [...demoSurveyAnswers.duration],
-    areas: [...demoSurveyAnswers.areas],
-    reactivity: [...demoSurveyAnswers.reactivity],
-    diagnosis: [...demoSurveyAnswers.diagnosis],
-  }));
+  const [surveyAnswers, setSurveyAnswers] = useState<SurveyAnswers>(
+    createDemoSurveyAnswers,
+  );
   const [surveyOtherDiagnosis, setSurveyOtherDiagnosis] = useState('');
 
   useEffect(() => {
@@ -218,10 +226,17 @@ export function useSkincareDemo(
     }
     setActionError(null);
     setScanStage('analyzing');
+    const generation = sessionGeneration.current;
     try {
       await service.analyzeDemoScan();
+      if (generation !== sessionGeneration.current) {
+        return;
+      }
       setScanStage('result');
     } catch {
+      if (generation !== sessionGeneration.current) {
+        return;
+      }
       setActionError(
         '분석을 이어가지 못했어요. 마지막 사진부터 다시 시도해 주세요.',
       );
@@ -231,11 +246,18 @@ export function useSkincareDemo(
 
   const checkProduct = async () => {
     setActionError(null);
+    const generation = sessionGeneration.current;
     try {
       const result = await service.checkProduct();
+      if (generation !== sessionGeneration.current) {
+        return;
+      }
       setFirewallResult(result);
       setScanStage('firewall');
     } catch {
+      if (generation !== sessionGeneration.current) {
+        return;
+      }
       setActionError(
         '제품 확인을 완료하지 못했어요. 잠시 후 다시 눌러 주세요.',
       );
@@ -263,9 +285,57 @@ export function useSkincareDemo(
     setActiveTab('today');
   };
 
+  const openProfile = () => {
+    if (appStage !== 'profile') {
+      setProfileReturnStage(appStage);
+    }
+    setAppStage('profile');
+  };
+
+  const closeProfile = () => setAppStage(profileReturnStage);
+
+  const logout = () => {
+    sessionGeneration.current += 1;
+    const generation = sessionGeneration.current;
+    setAppStage('welcome');
+    setProfileReturnStage('welcome');
+    setActiveTab('today');
+    setPeriod('morning');
+    setCompletedSteps([]);
+    setScanStage('idle');
+    setCaptureIndex(0);
+    setFirewallResult(null);
+    setRoutineAdjusted(false);
+    setRecoveryActive(false);
+    setSosOpen(false);
+    setFeedback(null);
+    setExcludeOwned(true);
+    setPackPrepared(false);
+    setSurveyIndex(0);
+    setSurveyAnswers(createDemoSurveyAnswers());
+    setSurveyOtherDiagnosis('');
+    setActionError(null);
+    setDashboardError(false);
+    service
+      .getDashboard()
+      .then(data => {
+        if (generation === sessionGeneration.current) {
+          setDashboard(data);
+        }
+      })
+      .catch(() => {
+        if (generation === sessionGeneration.current) {
+          setDashboardError(true);
+        }
+      });
+  };
+
   return {
     appStage,
     setAppStage,
+    openProfile,
+    closeProfile,
+    logout,
     dashboard,
     dashboardError,
     retryDashboard,

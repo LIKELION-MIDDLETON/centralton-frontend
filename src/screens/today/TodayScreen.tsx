@@ -3,6 +3,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Pill } from '../../components/ui/Pill';
 import { SectionTitle } from '../../components/ui/SectionTitle';
+import { ProfileShortcut } from '../../components/profile/ProfileShortcut';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
 
 interface TodayScreenProps {
@@ -40,7 +41,7 @@ export function TodayScreen({ controller }: TodayScreenProps) {
       showsVerticalScrollIndicator={false}
     >
       <View className="flex-row items-start justify-between">
-        <View>
+        <View className="flex-1 pr-3">
           <Text className="text-sm font-medium text-muted">
             {dashboard.dateLabel}
           </Text>
@@ -48,7 +49,10 @@ export function TodayScreen({ controller }: TodayScreenProps) {
             좋은 아침이에요, {dashboard.userName}님
           </Text>
         </View>
-        <Pill label="DEMO" tone="shade" />
+        <ProfileShortcut
+          onPress={controller.openProfile}
+          testID="open-profile-app"
+        />
       </View>
 
       <Card
@@ -80,7 +84,7 @@ export function TodayScreen({ controller }: TodayScreenProps) {
           </Text>
           <Text
             className={`mt-4 text-sm leading-5 ${
-              focusOnGreen ? 'text-white/80' : 'text-muted'
+              focusOnGreen ? 'text-white' : 'text-muted'
             }`}
           >
             {recoveryActive
@@ -97,7 +101,7 @@ export function TodayScreen({ controller }: TodayScreenProps) {
             <View key={day.day} className="flex-1 items-center py-4">
               <Text
                 className={`text-xs font-medium ${
-                  focusOnGreen ? 'text-white/80' : 'text-muted'
+                  focusOnGreen ? 'text-white' : 'text-muted'
                 }`}
               >
                 {day.day}
@@ -111,7 +115,7 @@ export function TodayScreen({ controller }: TodayScreenProps) {
               </Text>
               <Text
                 className={`mt-1 text-xs ${
-                  focusOnGreen ? 'text-white/80' : 'text-muted'
+                  focusOnGreen ? 'text-white' : 'text-muted'
                 }`}
               >
                 UV {day.uv}

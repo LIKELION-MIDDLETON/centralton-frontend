@@ -30,11 +30,13 @@ React Native 0.87 with TypeScript, targeting iOS and Android from one codebase.
 - 보유 제품을 추가하면 Skin Firewall이 안전·중복·병용·순서를 보수적으로 확인한다.
 - 자극이 생기면 `SOS`로 의심 제품을 멈추고 회복 루틴으로 전환한다.
 - 주 1회 재촬영 결과가 다음 주 추천과 피부 기록에 반영된다.
+- 상단 프로필 진입점에서 마이페이지를 열고, 계정과 안전 프로필을 확인하거나 로컬 데모 세션을 로그아웃한다.
 
 ## Capabilities and Constraints
 
 - 최소 내비게이션은 `오늘·스캔·주간 팩·내 피부` 네 탭이며, SOS는 오늘 화면에 항상 노출한다.
 - MVP 데모는 로컬 fixture와 화면 상태로 촬영, 분석, 날씨, Firewall, 루틴 재계산, 주간 팩, 피드백, SOS를 시뮬레이션한다.
+- 마이페이지의 계정과 로그아웃도 실제 인증이 아닌 로컬 데모 상태다. 로그아웃은 전체 데모 진행 상태를 초기화한다.
 - 현재 확인된 서버 API는 health 계열뿐이므로 스킨케어 기능을 실제 서버 연동 완료로 표현하지 않는다.
 - 수분·피지·민감도는 스마트폰 직접 측정값이 아닌 추정 위험도로 표시한다.
 - 피부질환을 확정 진단·치료·처방하지 않으며, 정보가 부족한 타사 제품의 정확한 상호작용을 단정하지 않는다.
@@ -45,6 +47,7 @@ React Native 0.87 with TypeScript, targeting iOS and Android from one codebase.
 - 사용자가 제공한 `DESIGN.md`의 Shopifi-inspired transactional track을 따른다.
 - 흰색 캔버스, `#fbfcfc` 크림 표면, 검정 잉크, `#2cad5d` 주요 Olive green accent, `#f1fbf5` 보조 포인트 배경, pill 버튼, 얇은 display와 실용적인 UI 본문 체계를 유지한다. 녹색 면의 글자는 흰색을 사용하고, 선택된 둥근 컨트롤은 녹색·흰색, 선택되지 않은 둥근 컨트롤은 녹색 테두리·보조 배경·녹색 글자로 통일한다.
 - 설문은 이 어휘를 더 강하게 증폭한 기능적 맥시멀리즘을 사용한다. 큰 진행 숫자, 교차하는 black/aloe hero, 고밀도 선택 스택이 문항의 순서와 선택 상태를 명확히 전달한다.
+- 마이페이지와 프로필 진입점은 참고 이미지의 자유로운 실루엣을 코드 기반 비대칭 곡선 프레임으로 번역한다. 이 조형은 프로필 맥락에만 제한해 전체 조작 화면의 질서를 해치지 않는다.
 - 마케팅용 cinematic dark track과 앱 조작용 light transactional track을 한 화면에서 섞지 않는다.
 
 ## Evidence on Hand

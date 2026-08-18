@@ -44,6 +44,11 @@ async function completeOnboarding(
 test('온보딩을 마치고 네 개의 탭을 전환한다', async () => {
   const renderer = await renderApp();
 
+  await press(renderer, 'open-profile-welcome');
+  expect(renderer.root.findByProps({ testID: 'profile-screen' })).toBeTruthy();
+  await press(renderer, 'profile-back');
+  expect(renderer.root.findByProps({ testID: 'start-onboarding' })).toBeTruthy();
+
   await press(renderer, 'start-onboarding');
   expect(
     renderer.root.findByProps({ testID: 'complete-onboarding' }),
@@ -135,6 +140,27 @@ test('온보딩을 마치고 네 개의 탭을 전환한다', async () => {
     renderer.root.findByProps({ testID: 'tab-skin' }).props.accessibilityState
       .selected,
   ).toBe(true);
+});
+
+test('마이페이지에서 로그아웃하면 데모 세션을 초기화한다', async () => {
+  const renderer = await renderApp();
+
+  await completeOnboarding(renderer);
+  await press(renderer, 'routine-am-cleanser');
+  await press(renderer, 'open-profile-app');
+  expect(renderer.root.findByProps({ testID: 'profile-screen' })).toBeTruthy();
+  await press(renderer, 'profile-back');
+  expect(renderer.root.findByProps({ testID: 'tab-today' })).toBeTruthy();
+
+  await press(renderer, 'open-profile-app');
+  await press(renderer, 'logout');
+  expect(renderer.root.findByProps({ testID: 'start-onboarding' })).toBeTruthy();
+
+  await completeOnboarding(renderer);
+  expect(
+    renderer.root.findByProps({ testID: 'routine-am-cleanser' }).props
+      .accessibilityState.checked,
+  ).toBe(false);
 });
 
 test('스캔 품질 확인부터 Firewall 적용까지 이어진다', async () => {

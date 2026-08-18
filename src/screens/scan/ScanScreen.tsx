@@ -92,7 +92,7 @@ export function ScanScreen({ controller }: ScanScreenProps) {
             <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
               같은 자리, 같은 빛에서{`\n`}이번 주 피부를 남겨요.
             </Text>
-            <Text className="mt-4 text-sm leading-5 text-white/80">
+            <Text className="mt-4 text-sm leading-5 text-white">
               정면과 양쪽 45도를 안내에 맞춰 촬영해요. 흔들림과 조명은 촬영 전에
               확인합니다.
             </Text>
@@ -214,7 +214,7 @@ export function ScanScreen({ controller }: ScanScreenProps) {
             <Text className="mt-7 text-[32px] font-light leading-9 tracking-tight text-white">
               피부결은 편안해졌고,{`\n`}건조 위험은 높아졌어요.
             </Text>
-            <Text className="mt-4 text-sm leading-5 text-white/80">
+            <Text className="mt-4 text-sm leading-5 text-white">
               {dashboard.reason}
             </Text>
           </Card>

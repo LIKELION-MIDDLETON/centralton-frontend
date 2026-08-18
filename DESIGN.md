@@ -466,6 +466,8 @@ Photography is full-bleed with no border. On cinematic pages it escapes the cont
 
 ### Signature Components
 
+**Organic Profile Frame** — the account surface's single expressive break from the rectangular grid. Two offset layers use intentionally unequal corner radii: a solid `{colors.aloe-10}` foreground with white type and a quiet `{colors.pistachio-10}` outlined echo behind it. This adapts the reference image's loose subject silhouette without copying its person or turning routine cards into decorative blobs. Use it only for profile identity and the compact profile entry affordance; all task cards keep their regular geometry.
+
 **Cinematic Photography Layer** — full-bleed merchant photos on the hero. No overlay scrim, no text-on-image; instead, the type sits in clean negative space above or below the photo. The brand treats photography as an editorial spread, not as decoration.
 
 **Stacked Tiny Shadows (Level 3 Elevation)** — pricing cards on the light track use 4 stacked tiny drop shadows (each 1–8px Y offset, 10% black) to produce a soft, layered paper halo. This is the brand's distinctive depth on light.
@@ -489,6 +491,7 @@ Photography is full-bleed with no border. On cinematic pages it escapes the cont
 - Use full-bleed photography on cinematic pages — let it escape the container.
 - Apply `font-feature-settings: "ss03"` globally; the stylistic set is the brand's typographic signature.
 - Pair black canvas with white type and white-stroked outline pills; pair the application light canvas with black body type and filled-green primary pills.
+- Use one asymmetric profile silhouette to soften the account surface, and keep its green foreground copy white.
 
 ### Don't
 - Don't return cream to the full-screen canvas or use pure-white cards as the default; that would erase the requested surface polarity.
@@ -496,6 +499,7 @@ Photography is full-bleed with no border. On cinematic pages it escapes the cont
 - Don't shrink display tiers below `{typography.display-md}` (48px) on hero surfaces; below that they read as section heads, not display.
 - Don't use olive-family colors as body text or decoration without a state or hierarchy role.
 - Don't replace the pill shape with a rounded-rectangle button anywhere.
+- Don't spread organic frames across routine, scan, or safety cards; they are an identity accent, not a replacement layout system.
 
 ## Responsive Behavior
 

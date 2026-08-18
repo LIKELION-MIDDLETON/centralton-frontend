@@ -1,10 +1,12 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Button } from '../../components/ui/Button';
+import { ProfileShortcut } from '../../components/profile/ProfileShortcut';
 
 interface WelcomeScreenProps {
   step: 'welcome' | 'consent';
   onContinue: () => void;
   onComplete: () => void;
+  onOpenProfile: () => void;
 }
 
 const facts = [
@@ -17,6 +19,7 @@ export function WelcomeScreen({
   step,
   onContinue,
   onComplete,
+  onOpenProfile,
 }: WelcomeScreenProps) {
   if (step === 'consent') {
     return (
@@ -100,9 +103,7 @@ export function WelcomeScreen({
         <Text className="text-base font-bold tracking-tight text-ink">
           Morrow
         </Text>
-        <View className="rounded-full border border-aloe bg-pistachio px-3 py-1.5">
-          <Text className="text-xs font-semibold text-aloe">DEMO</Text>
-        </View>
+        <ProfileShortcut onPress={onOpenProfile} testID="open-profile-welcome" />
       </View>
 
       <View className="mt-16">
@@ -131,7 +132,7 @@ export function WelcomeScreen({
                 <Text className="text-sm font-semibold text-white">
                   {title}
                 </Text>
-                <Text className="mt-0.5 text-sm text-white/80">{body}</Text>
+                <Text className="mt-0.5 text-sm text-white">{body}</Text>
               </View>
             </View>
           ))}

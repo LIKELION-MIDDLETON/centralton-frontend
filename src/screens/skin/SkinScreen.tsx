@@ -39,7 +39,7 @@ export function SkinScreen({ controller }: SkinScreenProps) {
         <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
           붉어짐은 줄고,{`\n`}피부결은 안정되고 있어요.
         </Text>
-        <Text className="mt-4 text-sm leading-5 text-white/80">
+        <Text className="mt-4 text-sm leading-5 text-white">
           이번 주 건조 위험 상승은 날씨 변화에 따른 추정치예요. 수분을 직접
           측정한 값은 아닙니다.
         </Text>

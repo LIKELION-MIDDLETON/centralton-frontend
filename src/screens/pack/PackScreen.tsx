@@ -47,7 +47,7 @@ export function PackScreen({ controller }: PackScreenProps) {
         <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
           이번 주는 보습을 중심으로,{`\n`}UV 대응을 더했어요.
         </Text>
-        <Text className="mt-4 text-sm leading-5 text-white/80">
+        <Text className="mt-4 text-sm leading-5 text-white">
           목요일 강한 자외선과 금요일 건조 변화에 맞춰 적응 모듈이 달라집니다.
         </Text>
 
@@ -90,7 +90,7 @@ export function PackScreen({ controller }: PackScreenProps) {
           </Text>
           <Text
             className={`mt-1 text-sm leading-5 ${
-              excludeOwned ? 'text-white/80' : 'text-aloe'
+              excludeOwned ? 'text-white' : 'text-aloe'
             }`}
           >
             약산성 클렌저를 이미 가지고 있어요.

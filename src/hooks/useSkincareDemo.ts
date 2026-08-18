@@ -3,6 +3,7 @@ import {
   demoSkincareService,
   type SkincareService,
 } from '../services/skincareService';
+import { demoSurveyAnswers, surveyQuestions } from '../mocks/survey';
 import type {
   DashboardData,
   FirewallResult,
@@ -10,8 +11,13 @@ import type {
   ScanStage,
   TabKey,
 } from '../types/skincare';
+import type {
+  SurveyAnswers,
+  SurveyOption,
+  SurveyQuestion,
+} from '../types/survey';
 
-export type AppStage = 'welcome' | 'consent' | 'app';
+export type AppStage = 'welcome' | 'consent' | 'survey' | 'app';
 
 export function useSkincareDemo(
   service: SkincareService = demoSkincareService,
@@ -34,6 +40,16 @@ export function useSkincareDemo(
   const [feedback, setFeedback] = useState<string | null>(null);
   const [excludeOwned, setExcludeOwned] = useState(true);
   const [packPrepared, setPackPrepared] = useState(false);
+  const [surveyIndex, setSurveyIndex] = useState(0);
+  const [surveyAnswers, setSurveyAnswers] = useState<SurveyAnswers>(() => ({
+    skinType: [...demoSurveyAnswers.skinType],
+    concerns: [...demoSurveyAnswers.concerns],
+    duration: [...demoSurveyAnswers.duration],
+    areas: [...demoSurveyAnswers.areas],
+    reactivity: [...demoSurveyAnswers.reactivity],
+    diagnosis: [...demoSurveyAnswers.diagnosis],
+  }));
+  const [surveyOtherDiagnosis, setSurveyOtherDiagnosis] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -64,6 +80,89 @@ export function useSkincareDemo(
     }
     return recoveryActive ? dashboard.recovery : dashboard.evening;
   }, [dashboard, period, recoveryActive]);
+
+  const surveySummaryItems = useMemo(
+    () =>
+      surveyQuestions.flatMap(question =>
+        surveyAnswers[question.id].map(answerId => {
+          const option = question.options.find(item => item.id === answerId);
+          if (option?.requiresText) {
+            return {
+              key: `${question.id}:${answerId}`,
+              label: surveyOtherDiagnosis.trim() || option.label,
+            };
+          }
+          return {
+            key: `${question.id}:${answerId}`,
+            label: option?.label ?? answerId,
+          };
+        }),
+      ),
+    [surveyAnswers, surveyOtherDiagnosis],
+  );
+
+  const toggleSurveyAnswer = (
+    question: SurveyQuestion,
+    option: SurveyOption,
+  ) => {
+    setSurveyAnswers(current => {
+      const selected = current[question.id];
+      if (question.mode === 'single') {
+        return { ...current, [question.id]: [option.id] };
+      }
+      if (selected.includes(option.id)) {
+        return {
+          ...current,
+          [question.id]: selected.filter(id => id !== option.id),
+        };
+      }
+      if (option.exclusive) {
+        return { ...current, [question.id]: [option.id] };
+      }
+      const exclusiveIds = question.options
+        .filter(item => item.exclusive)
+        .map(item => item.id);
+      return {
+        ...current,
+        [question.id]: [
+          ...selected.filter(id => !exclusiveIds.includes(id)),
+          option.id,
+        ],
+      };
+    });
+    if (question.id === 'diagnosis' && option.id !== 'other') {
+      setSurveyOtherDiagnosis('');
+    }
+  };
+
+  const previousSurveyQuestion = () => {
+    if (surveyIndex === 0) {
+      setAppStage('consent');
+      return;
+    }
+    setSurveyIndex(current => current - 1);
+  };
+
+  const nextSurveyQuestion = () => {
+    setSurveyIndex(current =>
+      Math.min(current + 1, surveyQuestions.length - 1),
+    );
+  };
+
+  const skipSurveyQuestion = () => {
+    const question = surveyQuestions[surveyIndex];
+    setSurveyAnswers(current => ({ ...current, [question.id]: [] }));
+    if (question.id === 'diagnosis') {
+      setSurveyOtherDiagnosis('');
+    }
+    if (surveyIndex === surveyQuestions.length - 1) {
+      setAppStage('app');
+      return;
+    }
+    nextSurveyQuestion();
+  };
+
+  const completeSurvey = () => setAppStage('app');
 
   const retryDashboard = async () => {
     setDashboardError(false);
@@ -198,6 +297,16 @@ export function useSkincareDemo(
     setExcludeOwned,
     packPrepared,
     setPackPrepared,
+    surveyIndex,
+    surveyAnswers,
+    surveyOtherDiagnosis,
+    setSurveyOtherDiagnosis,
+    surveySummaryItems,
+    toggleSurveyAnswer,
+    previousSurveyQuestion,
+    nextSurveyQuestion,
+    skipSurveyQuestion,
+    completeSurvey,
   };
 }
 

@@ -69,15 +69,16 @@ export function WelcomeScreen({
 
         <View className="mt-8 rounded-card bg-pistachio p-5">
           <Text className="text-sm font-semibold text-ink">
-            데모 안전 프로필
+            다음 단계 · 피부 설문
           </Text>
           <Text className="mt-2 text-sm leading-5 text-muted">
-            복합성 · 홍조 고민 · 레티놀 사용 경험 있음 · 확인된 알레르기 없음
+            피부 타입과 고민, 지속 기간, 부위, 민감 반응, 진단 이력을 6개
+            문항으로 확인해요. 모든 문항은 건너뛸 수 있습니다.
           </Text>
         </View>
         <View className="mt-8">
           <Button onPress={onComplete} testID="complete-onboarding">
-            동의하고 데모 시작하기
+            동의하고 설문 시작하기
           </Button>
         </View>
         <Text className="mt-4 text-center text-xs leading-4 text-zinc-500">

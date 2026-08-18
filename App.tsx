@@ -18,6 +18,7 @@ import { ScanScreen } from './src/screens/scan/ScanScreen';
 import { SkinScreen } from './src/screens/skin/SkinScreen';
 import { TodayScreen } from './src/screens/today/TodayScreen';
 import { WelcomeScreen } from './src/screens/onboarding/WelcomeScreen';
+import { SkinSurveyScreen } from './src/screens/onboarding/SkinSurveyScreen';
 
 if (__DEV__) {
   LogBox.ignoreLogs(['Attempted to import the module']);
@@ -55,6 +56,14 @@ function ProductApp() {
     );
   }
 
+  if (controller.appStage === 'survey') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <SkinSurveyScreen controller={controller} />
+      </SafeAreaView>
+    );
+  }
+
   if (controller.appStage !== 'app') {
     return (
       <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
@@ -65,7 +74,7 @@ function ProductApp() {
               controller.appStage === 'welcome' ? 'consent' : 'welcome',
             )
           }
-          onComplete={() => controller.setAppStage('app')}
+          onComplete={() => controller.setAppStage('survey')}
         />
       </SafeAreaView>
     );

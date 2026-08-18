@@ -6,10 +6,10 @@ module.exports = {
     extend: {
       colors: {
         ink: '#000000',
-        cream: '#f6f4ea',
-        olive: '#9bce26',
-        aloe: '#b7d85f',
-        pistachio: '#e8f0ce',
+        cream: '#fbfcfc',
+        olive: '#2cad5d',
+        aloe: '#2cad5d',
+        pistachio: '#f1fbf5',
         line: '#e5e2d8',
         muted: '#5f5d55',
         soft: '#f2f0e8',

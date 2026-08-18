@@ -10,7 +10,7 @@ interface SkinScreenProps {
 }
 
 export function SkinScreen({ controller }: SkinScreenProps) {
-  const { dashboard, recoveryActive } = controller;
+  const { dashboard, recoveryActive, surveySummaryItems } = controller;
 
   if (!dashboard) {
     return <View className="flex-1 bg-white" />;
@@ -113,11 +113,22 @@ export function SkinScreen({ controller }: SkinScreenProps) {
       <SectionTitle title="안전 프로필" />
       <Card tone="pistachio">
         <View className="flex-row flex-wrap gap-2">
-          {['복합성', '홍조 고민', '레티놀 경험', '알레르기 없음'].map(item => (
-            <View key={item} className="rounded-full bg-cream/90 px-3 py-2">
-              <Text className="text-xs font-semibold text-ink">{item}</Text>
-            </View>
-          ))}
+          {surveySummaryItems.length > 0 ? (
+            surveySummaryItems.map(item => (
+              <View
+                key={item.key}
+                className="rounded-full bg-cream/90 px-3 py-2"
+              >
+                <Text className="text-xs font-semibold text-ink">
+                  {item.label}
+                </Text>
+              </View>
+            ))
+          ) : (
+            <Text className="text-sm leading-5 text-muted">
+              선택한 프로필 정보가 없어요. 설문을 건너뛴 상태입니다.
+            </Text>
+          )}
         </View>
         <Text className="mt-4 text-xs leading-4 text-muted">
           복용약·치료·임신·수유 정보는 선택 항목이며 데모 프로필에는 저장되지

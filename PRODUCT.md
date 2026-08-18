@@ -24,7 +24,7 @@ React Native 0.87 with TypeScript, targeting iOS and Android from one codebase.
 
 ## Operating Context
 
-- 최초 1회 안전 프로필과 개인정보 동의를 등록한다.
+- 최초 1회 개인정보 동의 후 피부 타입·고민·기간·부위·민감 반응·진단 이력을 선택형 설문으로 등록한다. 모든 문항은 건너뛸 수 있다.
 - 정면·좌 45도·우 45도 사진을 안내에 따라 촬영하고 품질 검사를 거친다.
 - 매일 `오늘`에서 아침·저녁 루틴을 확인하고 10초 피드백을 남긴다.
 - 보유 제품을 추가하면 Skin Firewall이 안전·중복·병용·순서를 보수적으로 확인한다.
@@ -43,7 +43,8 @@ React Native 0.87 with TypeScript, targeting iOS and Android from one codebase.
 ## Brand Commitments
 
 - 사용자가 제공한 `DESIGN.md`의 Shopifi-inspired transactional track을 따른다.
-- 크림/화이트 캔버스, 검정 잉크, aloe/pistachio accent, pill 버튼, 얇은 display와 실용적인 UI 본문 체계를 유지한다.
+- 흰색 캔버스, `#fbfcfc` 크림 표면, 검정 잉크, `#2cad5d` 주요 Olive green accent, `#f1fbf5` 보조 포인트 배경, pill 버튼, 얇은 display와 실용적인 UI 본문 체계를 유지한다.
+- 설문은 이 어휘를 더 강하게 증폭한 기능적 맥시멀리즘을 사용한다. 큰 진행 숫자, 교차하는 black/aloe hero, 고밀도 선택 스택이 문항의 순서와 선택 상태를 명확히 전달한다.
 - 마케팅용 cinematic dark track과 앱 조작용 light transactional track을 한 화면에서 섞지 않는다.
 
 ## Evidence on Hand

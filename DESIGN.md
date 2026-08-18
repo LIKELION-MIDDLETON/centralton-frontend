@@ -1,7 +1,7 @@
 ---
 version: beta
 name: Morrow-design-system
-description: A Morrow adaptation of Shopifi's editorial design language. The skincare application uses a pure-white canvas, warm cream elevated surfaces, black pill actions, and an Olive-Young-inspired yellow-green accent family. White is the quiet background; cream groups actionable content; yellow-green is reserved for forecasts, selection, safety, and recovery states. Thin display typography and restrained spacing keep the task-oriented application calm and immediately scannable.
+description: A Morrow adaptation of Shopifi's editorial design language. The skincare application uses a pure-white canvas, near-white cream elevated surfaces, black pill actions, and an Olive-Young-inspired green accent family. White is the quiet background; cream groups actionable content; green is reserved for forecasts, selection, safety, and recovery states. Thin display typography and restrained spacing keep the task-oriented application calm and immediately scannable.
 
 colors:
   primary: "#000000"
@@ -11,7 +11,7 @@ colors:
   canvas-night: "#000000"
   canvas-night-elevated: "#0a0a0a"
   canvas-light: "#ffffff"
-  canvas-cream: "#f6f4ea"
+  canvas-cream: "#fbfcfc"
   surface-elevated-dark: "#1e2c31"
   shade-30: "#d4d4d8"
   shade-40: "#a1a1aa"
@@ -20,9 +20,9 @@ colors:
   shade-70: "#3f3f46"
   hairline-light: "#e5e2d8"
   hairline-dark: "#1e2c31"
-  olive-core: "#9bce26"
-  aloe-10: "#b7d85f"
-  pistachio-10: "#e8f0ce"
+  olive-core: "#2cad5d"
+  aloe-10: "#2cad5d"
+  pistachio-10: "#f1fbf5"
   link-cool-1: "#9dabad"
   link-cool-2: "#9797a2"
   link-cool-3: "#bdbdca"
@@ -286,9 +286,9 @@ Typography is split across three families. **Neue Haas Grotesk Display** at thin
 > **Source pages:** home (`/`), `/start`, `/website/builder`, `/pricing`.
 
 ### Brand & Accent
-- **Olive Core** (`{colors.olive-core}` — `#9bce26`): The most saturated brand note. Use sparingly for focus, active selection, and high-salience status details; never as body text.
-- **Aloe** (`{colors.aloe-10}` — `#b7d85f`): The main forecast and featured-card surface. It is a warmer yellow-green than the previous mint, bringing the application closer to Olive Young's recognizable energy while keeping black text legible.
-- **Pistachio** (`{colors.pistachio-10}` — `#e8f0ce`): The quiet recovery and secondary-success surface. It stays in the same yellow-green family without competing with aloe.
+- **Olive Core** (`{colors.olive-core}` — `#2cad5d`): The saturated primary brand green. Use sparingly for focus, active selection, and high-salience status details; never as body text.
+- **Aloe** (`{colors.aloe-10}` — `#2cad5d`): The main forecast and featured-card surface. This direct green is the application's primary Olive Young-adjacent signal and keeps black text legible.
+- **Pistachio** (`{colors.pistachio-10}` — `#f1fbf5`): The quiet recovery and secondary-success background. It carries lower emphasis than aloe and is reserved for supporting information, recovery, and low-priority positive states.
 - **Cool Link Tones** (`{colors.link-cool-1}` `#9dabad`, `{colors.link-cool-2}` `#9797a2`, `{colors.link-cool-3}` `#bdbdca`, `{colors.link-mint}` `#779625`): Muted tertiary tones; the green link color is reserved for compact interactive emphasis.
 
 ### Surface
@@ -296,7 +296,7 @@ Typography is split across three families. **Neue Haas Grotesk Display** at thin
 - **Canvas Night Elevated** (`{colors.canvas-night-elevated}` — `#0a0a0a`): Cards on cinematic surfaces, video frames.
 - **Surface Elevated Dark** (`{colors.surface-elevated-dark}` — `#1e2c31`): Dark teal-shifted surface used on a small subset of dark cards to introduce subtle depth without breaking the black.
 - **Canvas Light** (`{colors.canvas-light}` — `#ffffff`): The application background, safe-area field, navigation, and ungrouped breathing room.
-- **Canvas Cream** (`{colors.canvas-cream}` — `#f6f4ea`): Elevated cards, grouped rows, outline controls, and the SOS sheet. Cream is a point surface, never the full-screen background.
+- **Canvas Cream** (`{colors.canvas-cream}` — `#fbfcfc`): Elevated cards, grouped rows, outline controls, and the SOS sheet. Cream is a near-white point surface, never the full-screen background.
 - **Hairline Light** (`{colors.hairline-light}` — `#e5e2d8`): Warm 1px borders on cream cards and row dividers.
 - **Hairline Dark** (`{colors.hairline-dark}` — `#1e2c31`): 1px borders on the rare dark cards that have visible chrome.
 
@@ -310,6 +310,18 @@ Typography is split across three families. **Neue Haas Grotesk Display** at thin
 ### Text
 - **Ink** (`{colors.ink}` — `#000000`): All text on light canvas.
 - **On Primary** (`{colors.on-primary}` — `#ffffff`): All text on dark canvas + filled-pill labels.
+
+## Survey Maximalism
+
+The onboarding survey is the deliberate expressive peak of the application. It remains an `Operate` surface: maximalism comes from functional hierarchy, not decoration.
+
+- Each of the six questions owns one screen state. A large `01 / 06` progression mark is functional wayfinding, not a decorative section number.
+- Hero polarity alternates between `{colors.canvas-night}` and `{colors.aloe-10}`. Black states use olive progress and white type; aloe states use black progress and black type.
+- Options form one continuous stack on `{colors.canvas-cream}`. Selected rows invert to `{colors.ink}` with a `{colors.olive-core}` number disc and an explicit `선택됨` label, so selection is never color-only.
+- Single-choice questions use radio semantics and replace the previous value. Multiple-choice questions use checkbox semantics; `없음` or `해당 없음` options are exclusive.
+- The primary action stays black. Back uses a cream outlined pill, while skip remains a quiet text action with a 48pt target.
+- The final diagnosis question is single-choice by construction. Choosing `기타` reveals a cream-on-pistachio text-entry region.
+- All six questions are optional, and the interface states that demo answers are local and not transmitted to a server.
 
 ## Typography
 

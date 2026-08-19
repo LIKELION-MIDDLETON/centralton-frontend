@@ -19,6 +19,20 @@ if (__DEV__) {
 function ProductApp() {
   const controller = useSkincareDemo();
 
+  if (controller.authBootstrapLoading) {
+    return (
+      <SafeAreaView
+        testID="auth-bootstrap-loading"
+        className="flex-1 items-center justify-center bg-white px-6"
+        edges={['top', 'bottom']}
+      >
+        <View className="h-16 w-16 items-center justify-center rounded-full bg-aloe">
+          <View className="h-3 w-3 rounded-full bg-white" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   if (
     controller.appStage === 'auth' ||
     controller.appStage === 'login' ||

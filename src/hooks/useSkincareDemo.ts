@@ -1,10 +1,14 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   demoSkincareService,
   type SkincareService,
 } from '../services/skincareService';
-import { demoSurveyAnswers, surveyQuestions } from '../mocks/survey';
-import { demoAuthService, type AuthService } from '../services/authService';
+import { surveyQuestions } from '../mocks/survey';
+import {
+  defaultAuthService,
+  isAuthCancelledError,
+  type AuthService,
+} from '../services/authService';
 import { toAiSurveyPayload } from '../services/surveyAdapter';
 import {
   demoOnboardingService,
@@ -17,7 +21,6 @@ import type {
   SurveyOption,
   SurveyQuestion,
 } from '../types/survey';
-import type { LoginInput, OnboardingStatus, SignupInput } from '../types/auth';
 import type { InitialPhotoStage } from '../types/onboarding';
 import type { UserProfile } from '../types/profile';
 
@@ -40,25 +43,20 @@ const createEmptySurveyAnswers = (): SurveyAnswers => ({
   diagnosis: [],
 });
 
-const createDemoSurveyAnswers = (): SurveyAnswers => ({
-  skinType: [...demoSurveyAnswers.skinType],
-  concerns: [...demoSurveyAnswers.concerns],
-  duration: [...demoSurveyAnswers.duration],
-  areas: [...demoSurveyAnswers.areas],
-  reactivity: [...demoSurveyAnswers.reactivity],
-  diagnosis: [...demoSurveyAnswers.diagnosis],
-});
-
 export function useSkincareDemo(
   service: SkincareService = demoSkincareService,
-  authService: AuthService = demoAuthService,
+  authService: AuthService = defaultAuthService,
   onboardingService: OnboardingService = demoOnboardingService,
 ) {
   const [appStage, setAppStage] = useState<AppStage>('auth');
   const sessionGeneration = useRef(0);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [authBootstrapLoading, setAuthBootstrapLoading] = useState(true);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [googleLinked, setGoogleLinked] = useState(false);
+  const [googleLinkLoading, setGoogleLinkLoading] = useState(false);
+  const [googleLinkError, setGoogleLinkError] = useState<string | null>(null);
   const [recommendation, setRecommendation] =
     useState<RecommendationResult | null>(null);
   const [recommendationLoading, setRecommendationLoading] = useState(false);
@@ -116,14 +114,72 @@ export function useSkincareDemo(
     setAppStage('auth');
   };
 
-  const stageForStatus = (status: OnboardingStatus): AppStage => {
-    if (status === 'survey') return 'survey';
-    if (status === 'photo') return 'initialPhoto';
-    if (status === 'recommendation') return 'recommendation';
+  const stageForStatus = (status: string): AppStage => {
+    if (status === 'survey' || status === 'SURVEY' || status === 'SURVEY_REQUIRED') {
+      return 'survey';
+    }
+    if (status === 'photo' || status === 'PHOTO' || status === 'PHOTO_REQUIRED') {
+      return 'initialPhoto';
+    }
+    if (
+      status === 'recommendation' ||
+      status === 'RECOMMENDATION' ||
+      status === 'RECOMMENDATION_PENDING'
+    ) {
+      return 'recommendation';
+    }
     return 'app';
   };
 
-  const loadRecommendation = async (generation: number) => {
+  const applySession = async (
+    session: Awaited<ReturnType<AuthService['restoreSession']>>,
+    generation: number,
+  ) => {
+    if (!session || generation !== sessionGeneration.current) return;
+    setCurrentUser(session.user);
+    setGoogleLinked(Boolean(session.googleLinked));
+    setAuthError(null);
+    setSurveyIndex(0);
+    setSurveyAnswers(createEmptySurveyAnswers());
+    setSurveyOtherDiagnosis('');
+    setInitialPhotoStage('ready');
+    setRecommendation(null);
+    setRecommendationError(null);
+    const nextStage = stageForStatus(session.onboardingStatus);
+    if (nextStage === 'app' || nextStage === 'recommendation') {
+      await loadRecommendation(generation);
+    }
+    if (generation === sessionGeneration.current) setAppStage(nextStage);
+  };
+
+  useEffect(() => {
+    let active = true;
+    const generation = sessionGeneration.current;
+    authService
+      .restoreSession()
+      .then(session => {
+        if (!active || generation !== sessionGeneration.current) return;
+        return applySession(session, generation);
+      })
+      .catch(() => {
+        if (active && generation === sessionGeneration.current) {
+          setAuthError('세션을 복원하지 못했어요. Google로 다시 시작해 주세요.');
+        }
+      })
+      .finally(() => {
+        if (active && generation === sessionGeneration.current) {
+          setAuthBootstrapLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+    // authService identifies the session boundary; including the inline helper
+    // would start a second bootstrap request on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authService]);
+
+  async function loadRecommendation(generation: number) {
     setRecommendationLoading(true);
     setRecommendationError(null);
     try {
@@ -141,53 +197,24 @@ export function useSkincareDemo(
         setRecommendationLoading(false);
       }
     }
-  };
+  }
 
-  const login = async (input: LoginInput) => {
+  const signInWithGoogle = async (termsAccepted?: boolean) => {
     const generation = sessionGeneration.current;
     setAuthLoading(true);
     setAuthError(null);
     try {
-      const session = await authService.login(input);
+      const session = await authService.signInWithGoogle(termsAccepted);
       if (generation !== sessionGeneration.current) return;
-      setCurrentUser(session.user);
-      setSurveyAnswers(
-        session.onboardingStatus === 'complete'
-          ? createDemoSurveyAnswers()
-          : createEmptySurveyAnswers(),
-      );
-      const nextStage = stageForStatus(session.onboardingStatus);
-      if (nextStage === 'app') {
-        await loadRecommendation(generation);
-      }
-      if (generation !== sessionGeneration.current) return;
-      setAppStage(nextStage);
-    } catch {
+      await applySession(session, generation);
+    } catch (error) {
+      if (isAuthCancelledError(error)) return;
       if (generation === sessionGeneration.current) {
-        setAuthError('로그인하지 못했어요. 입력 정보를 확인해 주세요.');
-      }
-    } finally {
-      if (generation === sessionGeneration.current) setAuthLoading(false);
-    }
-  };
-
-  const signup = async (input: SignupInput) => {
-    const generation = sessionGeneration.current;
-    setAuthLoading(true);
-    setAuthError(null);
-    try {
-      const session = await authService.signup(input);
-      if (generation !== sessionGeneration.current) return;
-      setCurrentUser(session.user);
-      setSurveyIndex(0);
-      setSurveyAnswers(createEmptySurveyAnswers());
-      setSurveyOtherDiagnosis('');
-      setInitialPhotoStage('ready');
-      setRecommendation(null);
-      setAppStage('survey');
-    } catch {
-      if (generation === sessionGeneration.current) {
-        setAuthError('계정을 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
+        setAuthError(
+          error instanceof Error
+            ? error.message
+            : 'Google 로그인을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.',
+        );
       }
     } finally {
       if (generation === sessionGeneration.current) setAuthLoading(false);
@@ -361,40 +388,76 @@ export function useSkincareDemo(
 
   const closeProfile = () => setAppStage('app');
 
-  const logout = () => {
+  const linkGoogle = async () => {
+    if (!currentUser || googleLinked) return;
+    const generation = sessionGeneration.current;
+    setGoogleLinkLoading(true);
+    setGoogleLinkError(null);
+    try {
+      await authService.linkGoogle();
+      if (generation === sessionGeneration.current) setGoogleLinked(true);
+    } catch (error) {
+      if (generation === sessionGeneration.current && !isAuthCancelledError(error)) {
+        setGoogleLinkError(
+          error instanceof Error
+            ? error.message
+            : 'Google 계정을 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',
+        );
+      }
+    } finally {
+      if (generation === sessionGeneration.current) setGoogleLinkLoading(false);
+    }
+  };
+
+  const logout = async () => {
     sessionGeneration.current += 1;
-    setAppStage('auth');
-    setCurrentUser(null);
-    setAuthLoading(false);
-    setAuthError(null);
-    setRecommendation(null);
-    setRecommendationLoading(false);
-    setRecommendationError(null);
-    setActiveTab('today');
-    setCompletedProducts([]);
-    setScanStage('idle');
-    setCaptureIndex(0);
-    setActionError(null);
-    setSosOpen(false);
-    setFeedback(null);
-    setSurveyIndex(0);
-    setSurveyAnswers(createEmptySurveyAnswers());
-    setSurveyOtherDiagnosis('');
-    setInitialPhotoStage('ready');
+    const generation = sessionGeneration.current;
+    setAuthLoading(true);
+    try {
+      await authService.logout();
+    } finally {
+      if (generation !== sessionGeneration.current) return;
+      setAuthBootstrapLoading(false);
+      setAuthLoading(false);
+      setAppStage('auth');
+      setCurrentUser(null);
+      setGoogleLinked(false);
+      setGoogleLinkLoading(false);
+      setGoogleLinkError(null);
+      setAuthError(null);
+      setRecommendation(null);
+      setRecommendationLoading(false);
+      setRecommendationError(null);
+      setActiveTab('today');
+      setCompletedProducts([]);
+      setScanStage('idle');
+      setCaptureIndex(0);
+      setActionError(null);
+      setSosOpen(false);
+      setFeedback(null);
+      setSurveyIndex(0);
+      setSurveyAnswers(createEmptySurveyAnswers());
+      setSurveyOtherDiagnosis('');
+      setInitialPhotoStage('ready');
+    }
   };
 
   return {
     appStage,
     currentUser,
+    authBootstrapLoading,
     authLoading,
     authError,
     openLogin,
     openSignup,
     backToAuth,
-    login,
-    signup,
+    signInWithGoogle,
     openProfile,
     closeProfile,
+    linkGoogle,
+    googleLinked,
+    googleLinkLoading,
+    googleLinkError,
     logout,
     recommendation,
     recommendationLoading,

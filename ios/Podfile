@@ -8,6 +8,11 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
+# Google Sign-In brings Swift AppCheck dependencies into the static-library
+# React Native target; modular headers keep those pods importable without
+# changing the existing framework linkage choice.
+use_modular_headers!
+
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
@@ -19,8 +24,8 @@ target 'CentraltonFront' do
 
   use_react_native!(
     :path => config[:reactNativePath],
-    # An absolute path to your application root.
-    :app_path => "#{Pod::Config.instance.installation_root}/.."
+    # Keep the app path relative so CocoaPods also works from a non-ASCII project path.
+    :app_path => ".."
   )
 
   post_install do |installer|

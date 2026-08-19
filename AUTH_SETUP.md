@@ -25,6 +25,17 @@ globalThis.__CENTRALTON_CONFIG__ = {
 
 실제 값을 받기 전에는 빈 설정으로 남겨 두며 Google 로그인은 명시적인 설정 오류를 보여줍니다. 가짜 client ID, URL scheme, `GoogleService-Info.plist`, client secret은 만들지 않습니다.
 
+로컬 개발에서는 저장소에 포함되지 않는 `.env.local`을 사용할 수 있습니다. Metro를 시작하기 전에 값을 shell 환경으로 내보냅니다.
+
+```sh
+set -a
+source .env.local
+set +a
+npm start
+```
+
+`.env.example`을 `.env.local`로 복사한 뒤 API 주소와 개발용 header만 채우면 mock 가입 흐름을 확인할 수 있습니다. Metro가 시작될 때 Babel이 허용 목록의 값만 개발 bundle에 주입합니다. `.env.local`은 Git에서 제외되며 운영 bundle에는 개발용 값을 제공하지 않습니다.
+
 물리 기기에서 `localhost`는 백엔드가 실행 중인 개발 Mac이 아니라 기기 자신을 가리킵니다. 개발 시에는 Mac의 LAN 주소나 터널 주소를 사용하고, 배포 환경은 HTTPS API 주소를 주입하세요.
 
 ## 가입 및 개발용 mock 경계

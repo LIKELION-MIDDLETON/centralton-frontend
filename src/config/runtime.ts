@@ -3,6 +3,8 @@ export interface RuntimeConfig {
   googleWebClientId: string;
   googleIosClientId: string;
   googleIosReversedClientId: string;
+  enableMockGoogleAuth: boolean;
+  devAuthHeaderValue: string;
 }
 
 type RuntimeConfigOverrides = Partial<RuntimeConfig>;
@@ -20,6 +22,8 @@ export const runtimeConfig: RuntimeConfig = {
   googleWebClientId: injectedConfig.googleWebClientId ?? '',
   googleIosClientId: injectedConfig.googleIosClientId ?? '',
   googleIosReversedClientId: injectedConfig.googleIosReversedClientId ?? '',
+  enableMockGoogleAuth: injectedConfig.enableMockGoogleAuth ?? false,
+  devAuthHeaderValue: injectedConfig.devAuthHeaderValue ?? '',
 };
 
 export function getRuntimeConfig(

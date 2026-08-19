@@ -19,10 +19,6 @@ export function ProfileScreen({ controller }: ProfileScreenProps) {
   const {
     currentUser,
     surveySummaryItems,
-    googleLinked,
-    googleLinkLoading,
-    googleLinkError,
-    linkGoogle,
   } = controller;
 
   useEffect(() => {
@@ -120,42 +116,6 @@ export function ProfileScreen({ controller }: ProfileScreenProps) {
             액세스 토큰은 메모리에, 갱신 토큰은 기기 보안 저장소에 보관됩니다.
           </Text>
         </View>
-      </Card>
-
-      <Text className="mb-3 mt-9 text-[22px] font-semibold tracking-tight text-ink">
-        계정 연결
-      </Text>
-      <Card tone="pistachio">
-        <View className="flex-row items-center justify-between gap-4">
-          <View className="flex-1">
-            <Text className="text-base font-semibold text-ink">Google</Text>
-            <Text className="mt-1 text-sm leading-5 text-muted">
-              {googleLinked
-                ? 'Google 계정이 연결되어 있어요.'
-                : 'Google 계정을 연결해 다음 로그인부터 빠르게 시작하세요.'}
-            </Text>
-          </View>
-          {!googleLinked ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Google 계정 연결"
-              accessibilityState={{ disabled: googleLinkLoading }}
-              disabled={googleLinkLoading}
-              onPress={linkGoogle}
-              testID="link-google"
-              className="min-h-11 items-center justify-center rounded-full border border-aloe bg-pistachio px-4"
-            >
-              <Text className="text-xs font-semibold text-aloe">
-                {googleLinkLoading ? '연결 중' : '연결하기'}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-        {googleLinkError ? (
-          <Text testID="google-link-error" className="mt-3 text-sm font-semibold text-ink">
-            {googleLinkError}
-          </Text>
-        ) : null}
       </Card>
 
       <Text className="mb-3 mt-9 text-[22px] font-semibold tracking-tight text-ink">

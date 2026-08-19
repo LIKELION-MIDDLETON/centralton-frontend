@@ -3,6 +3,7 @@ import type {
   BackendAuthSessionResponse,
   BackendMeResponse,
 } from '../types/auth';
+import type { ProfileSetupInput } from '../types/profile';
 
 export interface AuthApi {
   exchangeGoogleIdToken(
@@ -12,7 +13,8 @@ export interface AuthApi {
   refresh(refreshToken: string): Promise<BackendAuthSessionResponse>;
   me(): Promise<BackendMeResponse>;
   logout(refreshToken: string): Promise<void>;
-  linkGoogle(idToken: string): Promise<BackendAuthSessionResponse>;
+  updateProfile(input: ProfileSetupInput): Promise<BackendMeResponse>;
+  mockGoogle(devAuthHeaderValue: string): Promise<BackendAuthSessionResponse>;
 }
 
 export function createAuthApi(apiClient: ApiClient): AuthApi {
@@ -46,11 +48,19 @@ export function createAuthApi(apiClient: ApiClient): AuthApi {
         retryOnUnauthorized: false,
       });
     },
-    linkGoogle(idToken) {
-      return apiClient.request<BackendAuthSessionResponse>('/auth/link/google', {
-        method: 'POST',
-        body: { idToken },
+    updateProfile(input) {
+      return apiClient.request<BackendMeResponse>('/me/profile', {
+        method: 'PUT',
+        body: input,
         retryOnUnauthorized: true,
+      });
+    },
+    mockGoogle(devAuthHeaderValue) {
+      return apiClient.request<BackendAuthSessionResponse>('/dev/auth/mock-google', {
+        method: 'POST',
+        headers: { 'X-Centralton-Dev-Auth': devAuthHeaderValue },
+        skipAuth: true,
+        retryOnUnauthorized: false,
       });
     },
   };

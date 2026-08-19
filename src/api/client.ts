@@ -4,7 +4,7 @@ import { runtimeConfig } from '../config/runtime';
 import type { BackendAuthSessionResponse } from '../types/auth';
 
 export interface ApiRequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
   headers?: Record<string, string>;

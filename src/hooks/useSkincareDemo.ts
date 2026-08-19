@@ -7,6 +7,7 @@ import { surveyQuestions } from '../mocks/survey';
 import {
   defaultAuthService,
   isAuthCancelledError,
+  AuthError,
   type AuthService,
 } from '../services/authService';
 import { toAiSurveyPayload } from '../services/surveyAdapter';
@@ -14,6 +15,8 @@ import {
   demoOnboardingService,
   type OnboardingService,
 } from '../services/onboardingService';
+import { validateProfileSetup } from '../services/profileValidation';
+import { runtimeConfig } from '../config/runtime';
 import type { RecommendationResult } from '../types/recommendation';
 import type { ScanStage, TabKey } from '../types/skincare';
 import type {
@@ -23,11 +26,17 @@ import type {
 } from '../types/survey';
 import type { InitialPhotoStage } from '../types/onboarding';
 import type { UserProfile } from '../types/profile';
+import type {
+  ProfileField,
+  ProfileFieldErrors,
+  ProfileSetupInput,
+} from '../types/profile';
 
 export type AppStage =
   | 'auth'
   | 'login'
   | 'signup'
+  | 'profileSetup'
   | 'survey'
   | 'initialPhoto'
   | 'recommendation'
@@ -43,6 +52,13 @@ const createEmptySurveyAnswers = (): SurveyAnswers => ({
   diagnosis: [],
 });
 
+const createEmptyProfileSetupInput = (): ProfileSetupInput => ({
+  nickname: '',
+  postalCode: '',
+  addressLine1: '',
+  addressLine2: '',
+});
+
 export function useSkincareDemo(
   service: SkincareService = demoSkincareService,
   authService: AuthService = defaultAuthService,
@@ -54,9 +70,13 @@ export function useSkincareDemo(
   const [authBootstrapLoading, setAuthBootstrapLoading] = useState(true);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [googleLinked, setGoogleLinked] = useState(false);
-  const [googleLinkLoading, setGoogleLinkLoading] = useState(false);
-  const [googleLinkError, setGoogleLinkError] = useState<string | null>(null);
+  const [profileSetupInput, setProfileSetupInput] = useState<ProfileSetupInput>(
+    createEmptyProfileSetupInput,
+  );
+  const [profileSetupErrors, setProfileSetupErrors] =
+    useState<ProfileFieldErrors>({});
+  const [profileSetupError, setProfileSetupError] = useState<string | null>(null);
+  const [profileSetupLoading, setProfileSetupLoading] = useState(false);
   const [recommendation, setRecommendation] =
     useState<RecommendationResult | null>(null);
   const [recommendationLoading, setRecommendationLoading] = useState(false);
@@ -115,6 +135,9 @@ export function useSkincareDemo(
   };
 
   const stageForStatus = (status: string): AppStage => {
+    if (status === 'profileSetup' || status === 'PROFILE_REQUIRED') {
+      return 'profileSetup';
+    }
     if (status === 'survey' || status === 'SURVEY' || status === 'SURVEY_REQUIRED') {
       return 'survey';
     }
@@ -137,8 +160,10 @@ export function useSkincareDemo(
   ) => {
     if (!session || generation !== sessionGeneration.current) return;
     setCurrentUser(session.user);
-    setGoogleLinked(Boolean(session.googleLinked));
     setAuthError(null);
+    setProfileSetupInput(createEmptyProfileSetupInput());
+    setProfileSetupErrors({});
+    setProfileSetupError(null);
     setSurveyIndex(0);
     setSurveyAnswers(createEmptySurveyAnswers());
     setSurveyOtherDiagnosis('');
@@ -218,6 +243,80 @@ export function useSkincareDemo(
       }
     } finally {
       if (generation === sessionGeneration.current) setAuthLoading(false);
+    }
+  };
+
+  const signInWithMockGoogle = async (termsAccepted?: boolean) => {
+    const generation = sessionGeneration.current;
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const session = await authService.signInWithMockGoogle(termsAccepted);
+      if (generation !== sessionGeneration.current) return;
+      await applySession(session, generation);
+    } catch (error) {
+      if (generation === sessionGeneration.current) {
+        setAuthError(
+          error instanceof Error
+            ? error.message
+            : '테스트 계정을 시작하지 못했어요. 설정을 확인해 주세요.',
+        );
+      }
+    } finally {
+      if (generation === sessionGeneration.current) setAuthLoading(false);
+    }
+  };
+
+  const updateProfileSetupField = (
+    field: ProfileField,
+    value: string,
+  ) => {
+    setProfileSetupInput(current => ({ ...current, [field]: value }));
+    setProfileSetupErrors(current => ({ ...current, [field]: undefined }));
+    setProfileSetupError(null);
+  };
+
+  const submitProfileSetup = async () => {
+    if (profileSetupLoading) return false;
+    const input = {
+      nickname: profileSetupInput.nickname.trim(),
+      postalCode: profileSetupInput.postalCode.trim(),
+      addressLine1: profileSetupInput.addressLine1.trim(),
+      addressLine2: profileSetupInput.addressLine2.trim(),
+    };
+    const clientErrors = validateProfileSetup(input);
+    if (Object.keys(clientErrors).length > 0) {
+      setProfileSetupErrors(clientErrors);
+      setProfileSetupError('입력한 정보를 확인해 주세요.');
+      return false;
+    }
+
+    const generation = sessionGeneration.current;
+    setProfileSetupLoading(true);
+    setProfileSetupErrors({});
+    setProfileSetupError(null);
+    try {
+      const result = await authService.updateProfile(input);
+      if (generation !== sessionGeneration.current) return false;
+      setCurrentUser(result.user);
+      setSurveyIndex(0);
+      setSurveyAnswers(createEmptySurveyAnswers());
+      setSurveyOtherDiagnosis('');
+      setInitialPhotoStage('ready');
+      setAppStage(stageForStatus(result.onboardingStatus));
+      return true;
+    } catch (error) {
+      if (generation !== sessionGeneration.current) return false;
+      const fieldErrors = error instanceof AuthError ? error.fieldErrors : undefined;
+      setProfileSetupErrors(fieldErrors ?? {});
+      setProfileSetupError(
+        error instanceof Error
+          ? error.message
+          : '프로필을 저장하지 못했어요. 입력을 확인해 주세요.',
+      );
+      return false;
+    } finally {
+      if (generation === sessionGeneration.current) setProfileSetupLoading(false);
     }
   };
 
@@ -388,27 +487,6 @@ export function useSkincareDemo(
 
   const closeProfile = () => setAppStage('app');
 
-  const linkGoogle = async () => {
-    if (!currentUser || googleLinked) return;
-    const generation = sessionGeneration.current;
-    setGoogleLinkLoading(true);
-    setGoogleLinkError(null);
-    try {
-      await authService.linkGoogle();
-      if (generation === sessionGeneration.current) setGoogleLinked(true);
-    } catch (error) {
-      if (generation === sessionGeneration.current && !isAuthCancelledError(error)) {
-        setGoogleLinkError(
-          error instanceof Error
-            ? error.message
-            : 'Google 계정을 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',
-        );
-      }
-    } finally {
-      if (generation === sessionGeneration.current) setGoogleLinkLoading(false);
-    }
-  };
-
   const logout = async () => {
     sessionGeneration.current += 1;
     const generation = sessionGeneration.current;
@@ -421,10 +499,11 @@ export function useSkincareDemo(
       setAuthLoading(false);
       setAppStage('auth');
       setCurrentUser(null);
-      setGoogleLinked(false);
-      setGoogleLinkLoading(false);
-      setGoogleLinkError(null);
       setAuthError(null);
+      setProfileSetupInput(createEmptyProfileSetupInput());
+      setProfileSetupErrors({});
+      setProfileSetupError(null);
+      setProfileSetupLoading(false);
       setRecommendation(null);
       setRecommendationLoading(false);
       setRecommendationError(null);
@@ -452,12 +531,16 @@ export function useSkincareDemo(
     openSignup,
     backToAuth,
     signInWithGoogle,
+    signInWithMockGoogle,
+    mockGoogleAuthEnabled: __DEV__ && runtimeConfig.enableMockGoogleAuth,
     openProfile,
     closeProfile,
-    linkGoogle,
-    googleLinked,
-    googleLinkLoading,
-    googleLinkError,
+    profileSetupInput,
+    profileSetupErrors,
+    profileSetupError,
+    profileSetupLoading,
+    updateProfileSetupField,
+    submitProfileSetup,
     logout,
     recommendation,
     recommendationLoading,

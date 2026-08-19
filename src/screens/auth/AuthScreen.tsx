@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { Button } from '../../components/ui/Button';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
+import { runtimeConfig } from '../../config/runtime';
 
 interface AuthScreenProps {
   controller: SkincareDemoController;
@@ -44,8 +45,10 @@ function GoogleButton({
 
 export function AuthScreen({ controller }: AuthScreenProps) {
   const [agreed, setAgreed] = useState(false);
+  const [mockGoogleChecked, setMockGoogleChecked] = useState(false);
   const signup = controller.appStage === 'signup';
   const busy = controller.authLoading;
+  const mockGoogleAuthEnabled = __DEV__ && runtimeConfig.enableMockGoogleAuth;
 
   if (controller.appStage === 'auth') {
     return (
@@ -95,7 +98,11 @@ export function AuthScreen({ controller }: AuthScreenProps) {
           </Pressable>
         </View>
         {controller.authError ? (
-          <Text testID="auth-error" className="mt-4 text-center text-sm font-semibold text-ink">
+          <Text
+            accessibilityLiveRegion="polite"
+            testID="auth-error"
+            className="mt-4 text-center text-sm font-semibold text-ink"
+          >
             {controller.authError}
           </Text>
         ) : null}
@@ -159,22 +166,68 @@ export function AuthScreen({ controller }: AuthScreenProps) {
         </Pressable>
       ) : null}
 
+      {signup && mockGoogleAuthEnabled ? (
+        <Pressable
+          accessibilityLabel="개발용: Google 인증을 건너뛰고 테스트 계정 사용"
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: mockGoogleChecked, disabled: busy }}
+          disabled={busy}
+          onPress={() => setMockGoogleChecked(current => !current)}
+          testID="signup-mock-google"
+          className={`mt-4 min-h-14 flex-row items-center rounded-xl border px-4 ${
+            mockGoogleChecked ? 'border-amber-700 bg-amber-50' : 'border-amber-300 bg-amber-50'
+          }`}
+        >
+          <View
+            className={`mr-3 h-6 w-6 items-center justify-center rounded border ${
+              mockGoogleChecked ? 'border-amber-800 bg-amber-700' : 'border-amber-700 bg-white'
+            }`}
+          >
+            {mockGoogleChecked ? <Text className="text-xs font-bold text-white">✓</Text> : null}
+          </View>
+          <View className="flex-1">
+            <Text className="text-sm font-semibold text-amber-950">
+              개발용: Google 인증을 건너뛰고 테스트 계정 사용
+            </Text>
+            <Text className="mt-1 text-xs leading-4 text-amber-900">
+              개발 빌드에서만 보이며, 운영 계정이나 일반 로그인 기능이 아닙니다.
+            </Text>
+          </View>
+        </Pressable>
+      ) : null}
+
       {controller.authError ? (
-        <Text testID="auth-error" className="mt-5 text-sm font-semibold text-ink">
+        <Text
+          accessibilityLiveRegion="polite"
+          testID="auth-error"
+          className="mt-5 text-sm font-semibold text-ink"
+        >
           {controller.authError}
         </Text>
       ) : null}
 
       <View className="mt-auto gap-3 pt-10">
         <GoogleButton
-          label={busy ? 'Google 연결 중' : signup ? 'Google로 회원가입' : 'Google로 로그인'}
-          onPress={() => controller.signInWithGoogle(signup ? agreed : undefined)}
+          label={busy
+            ? mockGoogleChecked ? '테스트 계정 시작 중' : 'Google 연결 중'
+            : signup && mockGoogleChecked
+              ? '테스트 계정으로 시작하기'
+              : signup
+                ? 'Google로 회원가입'
+                : 'Google로 로그인'}
+          onPress={() => {
+            if (signup && mockGoogleChecked) {
+              controller.signInWithMockGoogle(agreed);
+              return;
+            }
+            controller.signInWithGoogle(signup ? agreed : undefined);
+          }}
           disabled={busy || (signup && !agreed)}
           testID={signup ? 'signup-google' : 'login-google'}
         />
         {signup ? (
           <Text className="text-center text-xs leading-4 text-muted">
-            약관에 동의해야 Google 회원가입을 시작할 수 있어요.
+            약관에 동의해야 {mockGoogleChecked ? '테스트 계정을' : 'Google 회원가입을'} 시작할 수 있어요.
           </Text>
         ) : null}
       </View>

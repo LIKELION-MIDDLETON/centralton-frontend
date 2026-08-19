@@ -8,6 +8,7 @@ import { SkinScreen } from './src/screens/skin/SkinScreen';
 import { TodayScreen } from './src/screens/today/TodayScreen';
 import { SkinSurveyScreen } from './src/screens/onboarding/SkinSurveyScreen';
 import { ProfileScreen } from './src/screens/profile/ProfileScreen';
+import { ProfileSetupScreen } from './src/screens/profile/ProfileSetupScreen';
 import { AuthScreen } from './src/screens/auth/AuthScreen';
 import { InitialPhotoScreen } from './src/screens/onboarding/InitialPhotoScreen';
 import { RecommendationResultScreen } from './src/screens/onboarding/RecommendationResultScreen';
@@ -65,6 +66,14 @@ function ProductApp() {
     return (
       <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
         <ProfileScreen controller={controller} />
+      </SafeAreaView>
+    );
+  }
+
+  if (controller.appStage === 'profileSetup') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <ProfileSetupScreen controller={controller} />
       </SafeAreaView>
     );
   }

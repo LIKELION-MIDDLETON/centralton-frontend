@@ -21,7 +21,8 @@ test('보안 세션 복원이 끝날 때까지 인증·메인 단계가 노출�
   const authService: AuthService = {
     restoreSession: () => restore,
     signInWithGoogle: jest.fn(),
-    linkGoogle: jest.fn(),
+    signInWithMockGoogle: jest.fn(),
+    updateProfile: jest.fn(),
     logout: jest.fn(),
   };
   let renderer!: ReactTestRenderer.ReactTestRenderer;

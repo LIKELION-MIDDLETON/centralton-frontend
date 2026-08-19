@@ -24,8 +24,8 @@ React Native 0.87 with TypeScript, targeting iOS and Android from one codebase.
 
 ## Operating Context
 
-- 첫 진입에서 로그인과 회원가입을 분리한다. 기존 회원은 로그인 성공 후 메인을 사용한다.
-- 신규 회원은 계정 생성 직후 피부 타입·고민·기간·부위·민감 반응·진단 이력 6문항에 모두 답해야 한다.
+- 첫 진입에서 로그인과 회원가입을 분리한다. 인증은 Google-only이며 기존 회원은 로그인 성공 후 저장된 단계에서 이어간다.
+- 신규 회원은 Google 계정 생성 직후 닉네임·우편번호·기본 주소를 입력하고, 저장 성공 후 피부 타입·고민·기간·부위·민감 반응·진단 이력 6문항에 답한다.
 - 설문을 마치면 정면 사진 촬영·업로드·분석 대기 경계를 거쳐 추천 결과를 확인한다.
 - 추천 결과에는 의료 상담 권고, headline·요약·신뢰도, 0~3개의 제품, 총액, 선택적 분석 요약·생활 참고·고지를 표시한다.
 - 제품 상세는 `goodsNo` 기반 외부 상세 링크만 제공한다. 앱 안에서 수량·회분·장바구니 가격을 계산하지 않는다.
@@ -38,6 +38,8 @@ React Native 0.87 with TypeScript, targeting iOS and Android from one codebase.
 
 - 내비게이션은 `오늘·스캔·내 피부` 세 탭이며, 인증과 필수 온보딩을 완료하기 전에는 숨긴다.
 - 현재 프론트는 로컬 fixture와 서비스 경계로 인증, 설문, 사진 처리 대기, 추천 결과, 사용 완료, 피드백을 시뮬레이션한다.
+- 온보딩 상태는 `PROFILE_REQUIRED → SURVEY_REQUIRED → PHOTO_REQUIRED → RECOMMENDATION_PENDING → COMPLETED` 순서로 해석한다. 프로필 저장 전에는 설문으로 이동하지 않는다.
+- 개발용 mock Google 인증은 `__DEV__ && runtimeConfig.enableMockGoogleAuth`일 때만 별도 옵션으로 제공하며, 운영 제품 기능이 아니다.
 - 확인된 서버 API는 health 계열뿐이다. 실제 사진 업로드·CNN 실행·추천 API 연동 완료로 표현하지 않는다.
 - AI 계약에는 날씨·UV·선크림·보유 제품·성분 충돌·모듈·배송 기간·수량 가격이 없다. 이 범위의 UI와 fixture는 활성 흐름에서 제공하지 않는다.
 - `confidence < 0.5` 결과는 참고용으로 표시한다. `medicalAdvice.recommended`가 true면 의료 안내가 제품보다 먼저 보인다.

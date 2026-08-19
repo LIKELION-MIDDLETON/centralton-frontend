@@ -17,12 +17,23 @@ globalThis.__CENTRALTON_CONFIG__ = {
   googleWebClientId: '<WEB_CLIENT_ID_FOR_BACKEND_AUDIENCE>',
   googleIosClientId: '<IOS_CLIENT_ID>',
   googleIosReversedClientId: '<REVERSED_IOS_CLIENT_ID>',
+  enableMockGoogleAuth: false,
+  // 개발 빌드에서만 주입한다. 소스·로그·저장소에 기록하지 않는다.
+  devAuthHeaderValue: '',
 };
 ```
 
 실제 값을 받기 전에는 빈 설정으로 남겨 두며 Google 로그인은 명시적인 설정 오류를 보여줍니다. 가짜 client ID, URL scheme, `GoogleService-Info.plist`, client secret은 만들지 않습니다.
 
 물리 기기에서 `localhost`는 백엔드가 실행 중인 개발 Mac이 아니라 기기 자신을 가리킵니다. 개발 시에는 Mac의 LAN 주소나 터널 주소를 사용하고, 배포 환경은 HTTPS API 주소를 주입하세요.
+
+## 가입 및 개발용 mock 경계
+
+- Google 계정 교환은 `POST /api/v1/auth/google`만 사용합니다. 이메일/비밀번호 가입과 Google 계정 연결 API는 제품 코드에 없습니다.
+- 세션의 `PROFILE_REQUIRED`는 추가 프로필 화면으로 이동합니다. `PUT /api/v1/me/profile`이 성공한 뒤에만 `SURVEY_REQUIRED` 피부 설문으로 이동합니다.
+- 프로필은 `nickname`(2~20자), `postalCode`(한국 우편번호 5자리), `addressLine1`(필수), `addressLine2`(선택)를 받습니다. 주소는 저장 성공 전까지 장기 저장하지 않고 로그·분석 이벤트에도 남기지 않습니다.
+- 개발 체크박스는 `__DEV__ && enableMockGoogleAuth`일 때만 보입니다. 선택하면 `POST /api/v1/dev/auth/mock-google`에 주입된 `X-Centralton-Dev-Auth` 헤더를 보내며, 응답의 정상 Centralton access/refresh session을 기존 저장·refresh 경계에 넣습니다. 운영 빌드에서는 이 경로가 렌더링·호출되지 않습니다.
+- 개발 플래그가 켜졌는데 `apiBaseUrl` 또는 dev header가 없으면 설정 오류를 표시합니다. 실제 header 값은 문서나 로그에 기록하지 않습니다.
 
 ## 네이티브 준비
 

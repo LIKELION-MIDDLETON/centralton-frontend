@@ -1,17 +1,7 @@
-import type { UserProfile } from './profile';
-
-/** Kept only for the Jest demo fixture while the production flow is Google-only. */
-export interface LoginInput {
-  email: string;
-  password: string;
-}
-
-/** Kept only for the Jest demo fixture while the production flow is Google-only. */
-export interface SignupInput extends LoginInput {
-  name: string;
-}
+import type { ProfileFieldErrors, UserProfile } from './profile';
 
 export type OnboardingStatus =
+  | 'profileSetup'
   | 'survey'
   | 'photo'
   | 'recommendation'
@@ -19,6 +9,7 @@ export type OnboardingStatus =
 
 /** Values accepted from either the public API contract or the Java enum. */
 export type BackendOnboardingStatus =
+  | 'PROFILE_REQUIRED'
   | 'SURVEY'
   | 'PHOTO'
   | 'RECOMMENDATION'
@@ -31,10 +22,10 @@ export type BackendOnboardingStatus =
 export interface BackendUser {
   id: string;
   email: string;
+  nickname?: string;
   name?: string;
   displayName?: string;
   avatarUrl?: string | null;
-  googleLinked?: boolean;
   onboardingStatus?: BackendOnboardingStatus | string;
 }
 
@@ -60,24 +51,31 @@ export type AuthErrorCode =
   | 'AUTH_CONFIG_MISSING'
   | 'AUTH_NETWORK'
   | 'AUTH_INVALID_RESPONSE'
+  | 'AUTH_PROFILE_VALIDATION'
   | 'AUTH_SESSION_EXPIRED'
-  | 'AUTH_ACCOUNT_LINK_REQUIRED'
   | 'AUTH_UNKNOWN';
 
 export class AuthError extends Error {
   readonly code: AuthErrorCode;
+  readonly fieldErrors?: ProfileFieldErrors;
+  readonly status?: number;
 
-  constructor(code: AuthErrorCode, message: string) {
+  constructor(
+    code: AuthErrorCode,
+    message: string,
+    options: { fieldErrors?: ProfileFieldErrors; status?: number } = {},
+  ) {
     super(message);
     this.name = 'AuthError';
     this.code = code;
+    this.fieldErrors = options.fieldErrors;
+    this.status = options.status;
   }
 }
 
 export interface AuthSession {
   user: UserProfile;
   onboardingStatus: OnboardingStatus;
-  googleLinked?: boolean;
   tokenType?: 'Bearer';
   accessToken?: string;
   accessExpiresAt?: string;

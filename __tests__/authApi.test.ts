@@ -117,4 +117,30 @@ describe('createApiClient', () => {
     });
     expect(fetchMock.mock.calls[0]?.[1]?.headers).not.toHaveProperty('Authorization');
   });
+
+  it('sends the profile update and dev mock auth contract', async () => {
+    const request = jest.fn().mockResolvedValue({});
+    const { createAuthApi } = require('../src/api/authApi') as typeof import('../src/api/authApi');
+    const authApi = createAuthApi({ request } as never);
+
+    expect(authApi).not.toHaveProperty(['link', 'Google'].join(''));
+
+    await authApi.updateProfile({
+      nickname: '서윤',
+      postalCode: '04000',
+      addressLine1: '서울특별시 마포구',
+      addressLine2: '',
+    });
+    await authApi.mockGoogle('dev-only-header');
+
+    expect(request).toHaveBeenNthCalledWith(1, '/me/profile', expect.objectContaining({
+      method: 'PUT',
+      body: expect.objectContaining({ postalCode: '04000' }),
+    }));
+    expect(request).toHaveBeenNthCalledWith(2, '/dev/auth/mock-google', expect.objectContaining({
+      method: 'POST',
+      headers: { 'X-Centralton-Dev-Auth': 'dev-only-header' },
+      skipAuth: true,
+    }));
+  });
 });

@@ -1,4 +1,4 @@
-import type { ApiClient } from '../src/api/client';
+import { ApiError, type ApiClient } from '../src/api/client';
 import { MemoryTokenStore } from '../src/auth/tokenStore';
 import {
   createAuthService,
@@ -94,6 +94,149 @@ describe('createAuthService', () => {
       body: { refreshToken: 'old-refresh' },
       skipAuth: true,
     }));
+  });
+
+  it('maps PROFILE_REQUIRED to profile setup during Google auth and restore', async () => {
+    const request = jest.fn().mockResolvedValue({
+      ...backendSession,
+      user: { ...backendSession.user, onboardingStatus: 'PROFILE_REQUIRED' },
+    });
+    const service = createAuthService({
+      apiClient: fakeApi(request),
+      tokenStore: new MemoryTokenStore(),
+      googleProvider: {
+        signIn: jest.fn().mockResolvedValue({ idToken: 'google-id-token' }),
+        signOut: jest.fn(),
+      },
+    });
+
+    await expect(service.signInWithGoogle(true)).resolves.toMatchObject({
+      onboardingStatus: 'profileSetup',
+    });
+  });
+
+  it('uses /me PROFILE_REQUIRED when restoring an existing Centralton session', async () => {
+    const request = jest.fn((path: string) => {
+      if (path === '/auth/refresh') return Promise.resolve(backendSession);
+      return Promise.resolve({
+        ...backendSession.user,
+        onboardingStatus: 'PROFILE_REQUIRED',
+      });
+    });
+    const tokenStore = new MemoryTokenStore();
+    await tokenStore.write({ refreshToken: 'old-refresh' });
+    const service = createAuthService({
+      apiClient: fakeApi(request),
+      tokenStore,
+      googleProvider: { signIn: jest.fn(), signOut: jest.fn() },
+    });
+
+    await expect(service.restoreSession()).resolves.toMatchObject({
+      onboardingStatus: 'profileSetup',
+    });
+    expect(request).toHaveBeenCalledWith('/me');
+  });
+
+  it('uses the dev mock endpoint and stores its normal Centralton session', async () => {
+    const request = jest.fn().mockResolvedValue(backendSession);
+    const tokenStore = new MemoryTokenStore();
+    const service = createAuthService({
+      apiClient: fakeApi(request),
+      tokenStore,
+      runtime: {
+        apiBaseUrl: 'https://api.example.com/api/v1',
+        googleWebClientId: '',
+        googleIosClientId: '',
+        googleIosReversedClientId: '',
+        enableMockGoogleAuth: true,
+        devAuthHeaderValue: 'dev-only-header',
+      },
+    });
+
+    await service.signInWithMockGoogle();
+
+    expect(request).toHaveBeenCalledWith('/dev/auth/mock-google', expect.objectContaining({
+      headers: { 'X-Centralton-Dev-Auth': 'dev-only-header' },
+      skipAuth: true,
+    }));
+    await expect(tokenStore.read()).resolves.toMatchObject({ refreshToken: 'centralton-refresh' });
+  });
+
+  it('does not call mock auth when the runtime flag is off or the header is missing', async () => {
+    const mockGoogle = jest.fn();
+    const baseAuthApi = {
+      exchangeGoogleIdToken: jest.fn(),
+      refresh: jest.fn(),
+      me: jest.fn(),
+      logout: jest.fn(),
+      updateProfile: jest.fn(),
+      mockGoogle,
+    };
+    const service = createAuthService({
+      authApi: baseAuthApi,
+      tokenStore: new MemoryTokenStore(),
+      runtime: {
+        apiBaseUrl: 'https://api.example.com/api/v1',
+        googleWebClientId: '',
+        googleIosClientId: '',
+        googleIosReversedClientId: '',
+        enableMockGoogleAuth: false,
+        devAuthHeaderValue: '',
+      },
+    });
+    await expect(service.signInWithMockGoogle()).rejects.toMatchObject({
+      code: 'AUTH_CONFIG_MISSING',
+    });
+    expect(mockGoogle).not.toHaveBeenCalled();
+
+    const missingHeaderService = createAuthService({
+      authApi: baseAuthApi,
+      tokenStore: new MemoryTokenStore(),
+      runtime: {
+        apiBaseUrl: 'https://api.example.com/api/v1',
+        googleWebClientId: '',
+        googleIosClientId: '',
+        googleIosReversedClientId: '',
+        enableMockGoogleAuth: true,
+        devAuthHeaderValue: '',
+      },
+    });
+    await expect(missingHeaderService.signInWithMockGoogle()).rejects.toMatchObject({
+      code: 'AUTH_CONFIG_MISSING',
+    });
+    expect(mockGoogle).not.toHaveBeenCalled();
+  });
+
+  it('preserves profile field errors from a 409 response', async () => {
+    const updateProfile = jest.fn().mockRejectedValue(
+      new ApiError('이미 사용 중인 닉네임이에요.', 409, 'PROFILE_CONFLICT', {
+        errors: { nickname: '이미 사용 중인 닉네임이에요.' },
+      }),
+    );
+    const service = createAuthService({
+      apiClient: fakeApi(jest.fn()),
+      authApi: {
+        exchangeGoogleIdToken: jest.fn(),
+        refresh: jest.fn(),
+        me: jest.fn(),
+        logout: jest.fn(),
+        updateProfile,
+        mockGoogle: jest.fn(),
+      },
+      tokenStore: new MemoryTokenStore(),
+      googleProvider: { signIn: jest.fn(), signOut: jest.fn() },
+    });
+
+    await expect(service.updateProfile({
+      nickname: '서윤',
+      postalCode: '04000',
+      addressLine1: '서울',
+      addressLine2: '',
+    })).rejects.toMatchObject({
+      code: 'AUTH_PROFILE_VALIDATION',
+      fieldErrors: { nickname: '이미 사용 중인 닉네임이에요.' },
+      status: 409,
+    });
   });
 
   it('keeps a cancelled Google flow silent to the caller', async () => {

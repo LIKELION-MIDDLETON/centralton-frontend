@@ -14,6 +14,11 @@ import {
   type BackendOnboardingStatus,
   type OnboardingStatus,
 } from '../types/auth';
+import type {
+  ProfileFieldErrors,
+  ProfileSetupInput,
+  UserProfile,
+} from '../types/profile';
 
 export interface GoogleAuthResult {
   idToken: string;
@@ -27,8 +32,14 @@ export interface GoogleAuthProvider {
 export interface AuthService {
   restoreSession(): Promise<AuthSession | null>;
   signInWithGoogle(termsAccepted?: boolean): Promise<AuthSession>;
-  linkGoogle(): Promise<AuthSession>;
+  signInWithMockGoogle(termsAccepted?: boolean): Promise<AuthSession>;
+  updateProfile(input: ProfileSetupInput): Promise<ProfileUpdateResult>;
   logout(): Promise<void>;
+}
+
+export interface ProfileUpdateResult {
+  user: UserProfile;
+  onboardingStatus: OnboardingStatus;
 }
 
 type NativeGoogleSdk = {
@@ -144,6 +155,8 @@ export const unavailableGoogleAuthProvider: GoogleAuthProvider = {
 
 function mapOnboardingStatus(status: BackendOnboardingStatus | string): OnboardingStatus {
   switch (status) {
+    case 'PROFILE_REQUIRED':
+      return 'profileSetup';
     case 'SURVEY':
     case 'SURVEY_REQUIRED':
       return 'survey';
@@ -169,6 +182,28 @@ const initialsFor = (name: string) => {
   return normalized.slice(-2).toUpperCase() || 'CT';
 };
 
+function toUserProfile(user: {
+  id?: string;
+  email?: string;
+  nickname?: string;
+  name?: string;
+  displayName?: string;
+}): UserProfile {
+  if (!user.id || !user.email) {
+    throw new AuthError(
+      'AUTH_INVALID_RESPONSE',
+      '계정 정보를 확인하지 못했어요.',
+    );
+  }
+  const name = user.nickname?.trim() || user.name?.trim() || user.displayName?.trim() || user.email;
+  return {
+    name,
+    initials: initialsFor(name),
+    email: user.email,
+    accountLabel: 'Centralton 회원',
+  };
+}
+
 function toAuthSession(response: BackendAuthSessionResponse): AuthSession {
   if (
     typeof response.tokenType !== 'string' ||
@@ -183,14 +218,8 @@ function toAuthSession(response: BackendAuthSessionResponse): AuthSession {
       '인증 서버 응답이 올바르지 않아요.',
     );
   }
-  const name = response.user.name?.trim() || response.user.displayName?.trim() || response.user.email;
   return {
-    user: {
-      name,
-      initials: initialsFor(name),
-      email: response.user.email,
-      accountLabel: 'Centralton 회원',
-    },
+    user: toUserProfile(response.user),
     onboardingStatus: mapOnboardingStatus(
       response.user.onboardingStatus ?? response.onboardingStatus ?? '',
     ),
@@ -199,8 +228,70 @@ function toAuthSession(response: BackendAuthSessionResponse): AuthSession {
     accessExpiresAt: response.accessExpiresAt ?? response.accessTokenExpiresAt,
     refreshToken: response.refreshToken,
     refreshExpiresAt: response.refreshExpiresAt ?? response.refreshTokenExpiresAt,
-    googleLinked: response.user.googleLinked,
   };
+}
+
+function toProfileUpdateResult(response: {
+  user?: {
+    id?: string;
+    email?: string;
+    nickname?: string;
+    name?: string;
+    displayName?: string;
+    onboardingStatus?: BackendOnboardingStatus | string;
+  };
+  id?: string;
+  email?: string;
+  nickname?: string;
+  name?: string;
+  displayName?: string;
+  onboardingStatus?: BackendOnboardingStatus | string;
+}): ProfileUpdateResult {
+  const user = response.user ?? response;
+  return {
+    user: toUserProfile(user),
+    onboardingStatus: mapOnboardingStatus(user.onboardingStatus ?? 'SURVEY_REQUIRED'),
+  };
+}
+
+function profileFieldErrors(details: unknown): ProfileFieldErrors {
+  const result: ProfileFieldErrors = {};
+  const record = details && typeof details === 'object'
+    ? details as Record<string, unknown>
+    : null;
+  const candidates = [
+    record,
+    record?.errors,
+    record?.fieldErrors,
+    record?.validationErrors,
+    record?.violations,
+  ];
+
+  for (const candidate of candidates) {
+    if (Array.isArray(candidate)) {
+      for (const violation of candidate) {
+        if (!violation || typeof violation !== 'object') continue;
+        const item = violation as Record<string, unknown>;
+        const field = item.field ?? item.name ?? item.propertyPath;
+        const message = item.message;
+        if (
+          typeof field === 'string' &&
+          ['nickname', 'postalCode', 'addressLine1', 'addressLine2'].includes(field) &&
+          typeof message === 'string'
+        ) {
+          result[field as keyof ProfileFieldErrors] = message;
+        }
+      }
+      continue;
+    }
+    if (!candidate || typeof candidate !== 'object') continue;
+    for (const field of ['nickname', 'postalCode', 'addressLine1', 'addressLine2'] as const) {
+      const value = (candidate as Record<string, unknown>)[field];
+      if (typeof value === 'string') result[field] = value;
+      if (Array.isArray(value) && typeof value[0] === 'string') result[field] = value[0];
+    }
+  }
+  return result;
 }
 
 function toAuthError(error: unknown): AuthError {
@@ -214,6 +305,13 @@ function toAuthError(error: unknown): AuthError {
     }
     if (error.status === 0 || error.status >= 500) {
       return new AuthError('AUTH_NETWORK', error.message);
+    }
+    if (error.status === 400 || error.status === 409) {
+      return new AuthError(
+        'AUTH_PROFILE_VALIDATION',
+        error.message || '입력한 정보를 확인해 주세요.',
+        { fieldErrors: profileFieldErrors(error.details), status: error.status },
+      );
     }
     return new AuthError('AUTH_UNKNOWN', error.message);
   }
@@ -237,14 +335,15 @@ export interface CreateAuthServiceOptions {
 }
 
 export function createAuthService(options: CreateAuthServiceOptions = {}): AuthService {
+  const config = options.runtime ?? runtimeConfig;
   const tokenStore = options.tokenStore ?? new KeychainTokenStore();
   const api = options.apiClient ?? createApiClient(
-    (options.runtime ?? runtimeConfig).apiBaseUrl,
+    config.apiBaseUrl,
     tokenStore,
   );
   const authApi = options.authApi ?? createAuthApi(api);
   const googleProvider = options.googleProvider ?? createGoogleAuthProvider(
-    options.runtime ?? runtimeConfig,
+    config,
   );
 
   const saveSession = async (response: BackendAuthSessionResponse) => {
@@ -269,19 +368,12 @@ export function createAuthService(options: CreateAuthServiceOptions = {}): AuthS
         const meResponse = await authApi.me();
         const me = meResponse.user ?? meResponse;
         if (!me?.id || !me.email) return session;
-        const name = me.name?.trim() || me.displayName?.trim() || me.email;
         return {
           ...session,
-          user: {
-            ...session.user,
-            name,
-            initials: initialsFor(name),
-            email: me.email,
-          },
+          user: toUserProfile(me),
           onboardingStatus: me.onboardingStatus
             ? mapOnboardingStatus(me.onboardingStatus)
             : session.onboardingStatus,
-          googleLinked: me.googleLinked ?? session.googleLinked,
         };
       } catch {
         try {
@@ -318,23 +410,32 @@ export function createAuthService(options: CreateAuthServiceOptions = {}): AuthS
       }
     },
 
-    async linkGoogle() {
-      let googleResult: GoogleAuthResult;
-      try {
-        googleResult = await googleProvider.signIn();
-      } catch (error) {
-        throw toAuthError(error);
+    async signInWithMockGoogle() {
+      if (!__DEV__ || !config.enableMockGoogleAuth) {
+        throw new AuthError(
+          'AUTH_CONFIG_MISSING',
+          '개발용 Google 우회 인증이 켜져 있지 않아요.',
+        );
+      }
+      if (!config.devAuthHeaderValue) {
+        throw new AuthError(
+          'AUTH_CONFIG_MISSING',
+          '개발용 인증 헤더 설정이 없어 테스트 계정을 시작할 수 없어요.',
+        );
       }
       try {
-        if (!googleResult.idToken) {
-          throw new AuthError('AUTH_INVALID_RESPONSE', 'Google ID token이 없습니다.');
-        }
-        const response = await authApi.linkGoogle(googleResult.idToken);
+        const response = await authApi.mockGoogle(config.devAuthHeaderValue);
         return await saveSession(response);
       } catch (error) {
         throw toAuthError(error);
-      } finally {
-        googleResult = { idToken: '' };
+      }
+    },
+
+    async updateProfile(input) {
+      try {
+        return toProfileUpdateResult(await authApi.updateProfile(input));
+      } catch (error) {
+        throw toAuthError(error);
       }
     },
 

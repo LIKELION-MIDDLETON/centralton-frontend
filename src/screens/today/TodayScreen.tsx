@@ -2,7 +2,6 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Pill } from '../../components/ui/Pill';
-import { SectionTitle } from '../../components/ui/SectionTitle';
 import { ProfileShortcut } from '../../components/profile/ProfileShortcut';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
 
@@ -10,128 +9,94 @@ interface TodayScreenProps {
   controller: SkincareDemoController;
 }
 
+const formatPrice = (price: number) => `${price.toLocaleString('ko-KR')}원`;
+
 export function TodayScreen({ controller }: TodayScreenProps) {
   const {
-    dashboard,
-    period,
-    setPeriod,
-    routine,
-    completedSteps,
-    toggleStep,
-    routineAdjusted,
-    recoveryActive,
+    recommendation,
+    currentUser,
+    completedProducts,
+    toggleProduct,
     setSosOpen,
     feedback,
     setFeedback,
   } = controller;
 
-  if (!dashboard) {
-    return <View className="flex-1 bg-white" />;
+  if (!recommendation) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white px-6">
+        <Text className="text-center text-2xl font-light tracking-tight text-ink">
+          아직 추천 결과가 없어요
+        </Text>
+        <Text className="mt-3 text-center text-sm leading-5 text-muted">
+          사진 분석이 끝나면 오늘 사용할 제품 순서가 여기에 표시됩니다.
+        </Text>
+      </View>
+    );
   }
 
-  const completedCount = routine.filter(step =>
-    completedSteps.includes(step.id),
+  const products = [...recommendation.products].sort(
+    (a, b) => a.order - b.order,
+  );
+  const completedCount = products.filter(product =>
+    completedProducts.includes(product.goodsNo),
   ).length;
-  const focusOnGreen = !recoveryActive;
+  const lowConfidence = recommendation.confidence < 0.5;
 
   return (
     <ScrollView
+      testID="today-screen"
       className="w-full max-w-[640px] flex-1 self-center bg-white"
       contentContainerClassName="px-5 pb-8 pt-5"
       showsVerticalScrollIndicator={false}
     >
       <View className="flex-row items-start justify-between">
         <View className="flex-1 pr-3">
-          <Text className="text-sm font-medium text-muted">
-            {dashboard.dateLabel}
-          </Text>
+          <Text className="text-sm font-medium text-muted">오늘의 추천</Text>
           <Text className="mt-1 text-[30px] font-light tracking-tight text-ink">
-            좋은 아침이에요,{' '}
-            {controller.currentUser?.name ?? dashboard.userName}님
+            {currentUser?.name ?? '회원'}님, 오늘도 차분하게.
           </Text>
         </View>
         <ProfileShortcut
           onPress={controller.openProfile}
           testID="open-profile-app"
-          initials={controller.currentUser?.initials}
+          initials={currentUser?.initials}
         />
       </View>
 
-      <Card
-        tone={recoveryActive ? 'pistachio' : 'aloe'}
-        className="mt-6 overflow-hidden p-0"
-      >
-        <View className="p-6">
-          <View className="flex-row items-center justify-between">
-            <Pill
-              label={recoveryActive ? 'SOS 회복 루틴' : '오늘의 포커스'}
-              tone={recoveryActive ? 'shade' : 'dark'}
-            />
-            <Text
-              className={`text-sm font-semibold ${
-                focusOnGreen ? 'text-white' : 'text-ink'
-              }`}
-            >
-              28° · UV 7
-            </Text>
-          </View>
-          <Text
-            className={`mt-8 max-w-[310px] text-[34px] font-light leading-10 tracking-tight ${
-              focusOnGreen ? 'text-white' : 'text-ink'
-            }`}
-          >
-            {recoveryActive
-              ? '자극 요인은 멈추고, 세 단계로 회복해요.'
-              : '건조해지는 오후, 장벽을 한 겹 더.'}
+      {recommendation.medicalAdvice.recommended ? (
+        <Card tone="ink" className="mt-6 p-6">
+          <Pill label="의료 상담 권고" tone="dark" />
+          <Text className="mt-5 text-2xl font-semibold leading-8 text-white">
+            제품보다 상담 안내를 먼저 확인해 주세요.
           </Text>
-          <Text
-            className={`mt-4 text-sm leading-5 ${
-              focusOnGreen ? 'text-white' : 'text-muted'
-            }`}
-          >
-            {recoveryActive
-              ? '레티놀과 각질 케어는 쉬고 보습·진정 제품만 남겼어요.'
-              : dashboard.reason}
+          <Text className="mt-3 text-sm leading-5 text-white">
+            {recommendation.medicalAdvice.reasons[0] ??
+              '증상이 지속되면 전문가에게 상담을 권해요.'}
+          </Text>
+        </Card>
+      ) : null}
+
+      <Card tone="aloe" className="mt-6 overflow-hidden p-6">
+        <View className="flex-row items-center justify-between">
+          <Pill label={lowConfidence ? '참고용 결과' : '오늘의 포커스'} tone="dark" />
+          <Text className="text-sm font-semibold text-white">
+            {Math.round(recommendation.confidence * 100)}% 신뢰도
           </Text>
         </View>
-        <View
-          className={`flex-row border-t ${
-            focusOnGreen ? 'border-white/30' : 'border-aloe/20'
-          }`}
-        >
-          {dashboard.forecast.slice(0, 3).map(day => (
-            <View key={day.day} className="flex-1 items-center py-4">
-              <Text
-                className={`text-xs font-medium ${
-                  focusOnGreen ? 'text-white' : 'text-muted'
-                }`}
-              >
-                {day.day}
-              </Text>
-              <Text
-                className={`mt-1 text-base font-semibold ${
-                  focusOnGreen ? 'text-white' : 'text-ink'
-                }`}
-              >
-                {day.temperature}°
-              </Text>
-              <Text
-                className={`mt-1 text-xs ${
-                  focusOnGreen ? 'text-white' : 'text-muted'
-                }`}
-              >
-                UV {day.uv}
-              </Text>
-            </View>
-          ))}
-        </View>
+        <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
+          {recommendation.headline}
+        </Text>
+        <Text className="mt-4 text-sm leading-5 text-white">
+          {recommendation.summary}
+        </Text>
       </Card>
 
-      {routineAdjusted ? (
-        <View className="mt-4 flex-row items-center rounded-card bg-aloe px-5 py-4">
-          <View className="mr-3 h-2 w-2 rounded-full bg-white" />
-          <Text className="flex-1 text-sm leading-5 text-white">
-            Skin Firewall이 저녁 루틴을 안전하게 다시 구성했어요.
+      {lowConfidence ? (
+        <View className="mt-4 rounded-card border border-aloe bg-pistachio px-5 py-4">
+          <Text className="text-sm leading-5 text-aloe">
+            사진 정보가 충분하지 않아 참고용으로만 표시합니다. 다음 촬영에서 더
+            나은 결과를 확인할 수 있어요.
           </Text>
         </View>
       ) : null}
@@ -139,117 +104,100 @@ export function TodayScreen({ controller }: TodayScreenProps) {
       <View className="mb-4 mt-8 flex-row items-end justify-between">
         <View>
           <Text className="text-[22px] font-semibold tracking-tight text-ink">
-            오늘의 루틴
+            오늘 바르는 순서
           </Text>
           <Text className="mt-1 text-sm text-muted">
-            {completedCount}/{routine.length} 단계 완료
+            {completedCount}/{products.length} 단계 완료
           </Text>
         </View>
-        <View className="flex-row rounded-full bg-pistachio p-1">
-          {(
-            [
-              ['morning', '아침'],
-              ['evening', '저녁'],
-            ] as const
-          ).map(([key, label]) => (
-            <Pressable
-              key={key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: period === key }}
-              onPress={() => setPeriod(key)}
-              className={`min-h-12 min-w-16 items-center justify-center rounded-full border px-4 ${
-                period === key
-                  ? 'border-aloe bg-aloe'
-                  : 'border-aloe bg-pistachio'
-              }`}
-            >
-              <Text
-                className={`text-sm font-semibold ${
-                  period === key ? 'text-white' : 'text-aloe'
-                }`}
-              >
-                {label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <Pill label="추천 제품" tone="shade" />
       </View>
 
-      <View className="overflow-hidden rounded-card border border-line bg-cream">
-        {routine.map((step, index) => {
-          const completed = completedSteps.includes(step.id);
-          return (
-            <Pressable
-              key={step.id}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: completed }}
-              onPress={() => toggleStep(step.id)}
-              testID={`routine-${step.id}`}
-              className={`flex-row px-5 py-5 ${
-                index < routine.length - 1 ? 'border-b border-line' : ''
-              } ${completed ? 'bg-soft' : 'bg-cream'}`}
-            >
-              <View
-                className={`h-8 w-8 items-center justify-center rounded-full border ${
-                  completed ? 'border-aloe bg-aloe' : 'border-aloe bg-pistachio'
-                }`}
+      {products.length === 0 ? (
+        <Card tone="pistachio">
+          <Text className="text-base font-semibold text-ink">
+            오늘 표시할 제품이 없어요.
+          </Text>
+          <Text className="mt-2 text-sm leading-5 text-muted">
+            추천 결과를 다시 확인해 주세요.
+          </Text>
+        </Card>
+      ) : (
+        <View className="overflow-hidden rounded-card border border-line bg-cream">
+          {products.map((product, index) => {
+            const completed = completedProducts.includes(product.goodsNo);
+            return (
+              <Pressable
+                key={product.goodsNo || `${product.slot}-${index}`}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: completed }}
+                accessibilityLabel={`${product.name} 사용 완료`}
+                onPress={() => toggleProduct(product.goodsNo)}
+                testID={`today-product-${product.goodsNo}`}
+                className={`flex-row px-5 py-5 ${
+                  index < products.length - 1 ? 'border-b border-line' : ''
+                } ${completed ? 'bg-pistachio' : 'bg-cream'}`}
               >
-                <Text
-                  className={`text-sm font-semibold ${
-                    completed ? 'text-white' : 'text-aloe'
+                <View
+                  className={`h-8 w-8 items-center justify-center rounded-full border ${
+                    completed
+                      ? 'border-aloe bg-aloe'
+                      : 'border-aloe bg-pistachio'
                   }`}
                 >
-                  {completed ? '완료' : step.order}
-                </Text>
-              </View>
-              <View className="ml-4 flex-1">
-                <View className="flex-row items-center">
-                  <Text className="text-xs font-semibold text-muted">
-                    {step.category}
+                  <Text
+                    className={`text-sm font-semibold ${
+                      completed ? 'text-white' : 'text-aloe'
+                    }`}
+                  >
+                    {completed ? '✓' : product.order}
                   </Text>
-                  {step.new ? (
-                    <View className="ml-2 rounded-full border border-aloe bg-aloe px-2 py-0.5">
-                      <Text className="text-xs font-semibold text-white">
-                        NEW
-                      </Text>
-                    </View>
-                  ) : null}
                 </View>
-                <Text
-                  className={`mt-1 text-base font-semibold text-ink ${
-                    completed ? 'opacity-40' : ''
-                  }`}
-                >
-                  {step.product}
-                </Text>
-                <Text className="mt-1 text-sm leading-5 text-muted">
-                  {step.instruction}
-                </Text>
-                {step.wait ? (
-                  <Text className="mt-2 text-xs font-semibold text-ink">
-                    {step.wait}
+                <View className="ml-4 flex-1">
+                  <Text className="text-xs font-semibold text-muted">
+                    {product.slot}
                   </Text>
-                ) : null}
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
+                  <Text
+                    className={`mt-1 text-base font-semibold text-ink ${
+                      completed ? 'opacity-50' : ''
+                    }`}
+                  >
+                    {product.brand} · {product.name}
+                  </Text>
+                  <Text className="mt-1 text-sm leading-5 text-muted">
+                    {product.functionalInfo}
+                  </Text>
+                  <Text className="mt-2 text-xs font-semibold text-ink">
+                    {formatPrice(product.price)}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
 
-      <SectionTitle
-        title="10초 피부 체크"
-        description="오늘의 느낌이 다음 루틴에 반영돼요."
-      />
+      {recommendation.analysisSummary ? (
+        <Card className="mt-6">
+          <Text className="text-sm font-semibold text-ink">왜 이렇게 추천했나요?</Text>
+          <Text className="mt-2 text-sm leading-5 text-muted">
+            {recommendation.analysisSummary}
+          </Text>
+        </Card>
+      ) : null}
+
+      <Text className="mb-3 mt-8 text-[22px] font-semibold tracking-tight text-ink">
+        10초 체크
+      </Text>
       <View className="flex-row gap-2">
         {['편안해요', '조금 건조해요', '자극 있어요'].map(item => (
           <Pressable
             key={item}
             accessibilityRole="button"
+            accessibilityState={{ selected: feedback === item }}
             onPress={() => {
               setFeedback(item);
-              if (item === '자극 있어요') {
-                setSosOpen(true);
-              }
+              if (item === '자극 있어요') setSosOpen(true);
             }}
             className={`min-h-12 flex-1 items-center justify-center rounded-full border px-2 ${
               feedback === item
@@ -272,10 +220,10 @@ export function TodayScreen({ controller }: TodayScreenProps) {
         <View className="flex-row items-center justify-between">
           <View className="flex-1 pr-5">
             <Text className="text-lg font-semibold text-ink">
-              피부가 따갑거나 붉어졌나요?
+              피부가 불편하게 느껴지나요?
             </Text>
             <Text className="mt-2 text-sm leading-5 text-muted">
-              최근 제품을 확인하고 회복 루틴으로 바로 전환할 수 있어요.
+              사용을 멈추고 상태를 기록하거나 상담 안내를 확인할 수 있어요.
             </Text>
           </View>
           <View className="w-24">

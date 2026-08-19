@@ -39,7 +39,7 @@ export function InitialPhotoScreen({ controller }: InitialPhotoScreenProps) {
           {[
             ['사진 품질', '정면·조명·가림 확인'],
             ['시각 특징', '홍조·피부결·건조 위험 추정'],
-            ['안전 정보', '필수 설문과 함께 키트 구성'],
+            ['안전 정보', '필수 설문과 함께 추천 근거 정리'],
           ].map(([title, body]) => (
             <View key={title} className="mb-4 last:mb-0">
               <Text className="text-sm font-semibold text-ink">{title}</Text>
@@ -77,7 +77,7 @@ export function InitialPhotoScreen({ controller }: InitialPhotoScreenProps) {
         정면 사진{`\n`}한 장이면 충분해요.
       </Text>
       <Text className="mt-4 text-base leading-6 text-muted">
-        필수 설문과 함께 보여지는 특징을 확인해 첫 키트를 구성합니다.
+        필수 설문과 함께 사진 분석을 준비해 추천 근거를 정리합니다.
       </Text>
 
       <View className="mt-7">

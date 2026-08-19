@@ -1,7 +1,7 @@
 ---
 version: beta
 name: Morrow-design-system
-description: A Morrow adaptation of Shopifi's editorial design language. The skincare application uses a pure-white canvas, near-white cream elevated surfaces, green pill actions with white type, and an Olive-Young-inspired green accent family. White is the quiet background; cream groups actionable content; green is reserved for forecasts, selection, safety, and recovery states. Thin display typography and restrained spacing keep the task-oriented application calm and immediately scannable.
+description: A Morrow adaptation of Shopifi's editorial design language. The skincare application uses a pure-white canvas, near-white cream elevated surfaces, green pill actions with white type, and an Olive-Young-inspired green accent family. White is the quiet background; cream groups actionable content; green is reserved for primary actions, selection, safety, and recommendation emphasis. Thin display typography and restrained spacing keep the task-oriented application calm and immediately scannable.
 
 colors:
   primary: "#2cad5d"
@@ -277,7 +277,7 @@ Typography is split across three families. **Neue Haas Grotesk Display** at thin
 - Two-surface light system for the application: `{colors.canvas-light}` is always the background and `{colors.canvas-cream}` is the elevated content surface.
 - Pill-shape (`{rounded.pill}`) is the only button shape across both tracks; rounded rectangles do not exist for buttons.
 - Thin-weight (330) display typography is the signature; `{typography.display-xxl}` at 96px / weight 330 is the brand's loudest visual.
-- Olive, aloe, and pistachio (`{colors.olive-core}`, `{colors.aloe-10}`, `{colors.pistachio-10}`) are reserved for forecast, selection, safety, and recovery meaning.
+- Olive, aloe, and pistachio (`{colors.olive-core}`, `{colors.aloe-10}`, `{colors.pistachio-10}`) are reserved for selection, safety, recommendation emphasis, and supporting information.
 - Photography is full-bleed, edge-to-edge, never inset in cards on the cinematic track; merchants and storefront imagery do the heavy visual lifting that gradients and illustrations would do elsewhere.
 - The OpenType `ss03` stylistic set is enabled across every text role — a character-level unifier that tracks across both tracks.
 - Tight letter-spacing on display sizes (2.4px positive tracking on 96px display) gives the thin weight extra optical air.
@@ -288,8 +288,8 @@ Typography is split across three families. **Neue Haas Grotesk Display** at thin
 
 ### Brand & Accent
 - **Olive Core** (`{colors.olive-core}` — `#2cad5d`): The saturated primary brand green. Use sparingly for focus, active selection, and high-salience status details; never as body text.
-- **Aloe** (`{colors.aloe-10}` — `#2cad5d`): The main forecast and featured-card surface. This direct green is the application's primary Olive Young-adjacent signal and keeps black text legible.
-- **Pistachio** (`{colors.pistachio-10}` — `#f1fbf5`): The quiet recovery and secondary-success background. It carries lower emphasis than aloe and is reserved for supporting information, recovery, and low-priority positive states.
+- **Aloe** (`{colors.aloe-10}` — `#2cad5d`): The primary action and recommendation surface. This direct green is the application's primary Olive Young-adjacent signal and always carries white type.
+- **Pistachio** (`{colors.pistachio-10}` — `#f1fbf5`): The quiet supporting background. It carries lower emphasis than aloe and is reserved for secondary information, unselected chips, and low-priority positive states.
 - **Cool Link Tones** (`{colors.link-cool-1}` `#9dabad`, `{colors.link-cool-2}` `#9797a2`, `{colors.link-cool-3}` `#bdbdca`, `{colors.link-mint}` `#779625`): Muted tertiary tones; the green link color is reserved for compact interactive emphasis.
 
 ### Surface
@@ -326,13 +326,12 @@ The onboarding survey is the deliberate expressive peak of the application. It r
 
 ## Account and Activation Flow
 
-- The root entry is an authentication choice, never the dashboard loading state. Returning members log in and enter the application directly.
-- New members follow one gated sequence: account creation → six required survey questions → one front-facing photo → transparent demo analysis → kit-group recommendation → application tabs.
-- The bottom navigation and profile entry remain hidden until the kit recommendation has been acknowledged.
+- The root entry is an authentication choice, never a protected data loading state. Returning members log in and enter the application directly.
+- New members follow one gated sequence: account creation → six required survey questions → one front-facing photo → transparent demo analysis boundary → one recommendation result → application tabs.
+- The bottom navigation and profile entry remain hidden until the recommendation result has been acknowledged.
 - The front-photo step uses a regular symmetrical face guide. The organic frame must never become a camera mask or alignment guide.
-- The kit result leads with three recommendations — core, adaptive, and emergency — before supporting metrics. It says recommendation and visual estimate, never diagnosis, prescription, or guaranteed effect.
-- Every recommendation module is a drill-in target. Its detail surface explains how to use it, the expected benefit in non-diagnostic language, and each included product before the cart flow begins.
-- Cart flow uses two steps: choose `2주분` or `4주분`, then choose all or only some products. The final action returns to the app with the selected demo configuration visible in the weekly pack.
+- The recommendation result leads with medical advice when present, then headline, summary, confidence, and a 0–3 product array in application order. It says recommendation and visual estimate, never diagnosis, prescription, or guaranteed effect.
+- Each product can open an external `goodsNo` detail link. There is no in-app quantity, duration, or cart calculation before the backend provides that contract.
 
 ## Typography
 
@@ -495,7 +494,7 @@ Photography is full-bleed with no border. On cinematic pages it escapes the cont
 
 ### Do
 - Keep the application canvas pure white and use cream only to group elevated content.
-- Reserve `{colors.olive-core}`, `{colors.aloe-10}`, and `{colors.pistachio-10}` for action, forecast, selection, safety, and recovery roles.
+- Reserve `{colors.olive-core}`, `{colors.aloe-10}`, and `{colors.pistachio-10}` for action, recommendation emphasis, selection, safety, and supporting information.
 - Always use `{rounded.pill}` for buttons; never `{rounded.md}` or `{rounded.lg}`.
 - Render display tiers at weight 330; bumping to 400 or 500 breaks the brand's thin-display signature.
 - Use full-bleed photography on cinematic pages — let it escape the container.

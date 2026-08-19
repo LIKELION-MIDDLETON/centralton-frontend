@@ -82,8 +82,8 @@ export function AuthScreen({ controller }: AuthScreenProps) {
               정면 사진 한 장으로,{`\n`}나의 첫 루틴을.
             </Text>
             <Text className="mt-5 text-sm leading-6 text-white">
-              필수 피부 설문과 정면 사진의 시각적 특징을 함께 보고 시작 키트를
-              추천해요.
+              필수 피부 설문과 정면 사진의 시각적 특징을 함께 보고 첫 추천을
+              준비해요.
             </Text>
           </View>
         </View>

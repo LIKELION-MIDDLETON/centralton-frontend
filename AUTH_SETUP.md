@@ -49,6 +49,7 @@ npm start
 ## 네이티브 준비
 
 - `@react-native-google-signin/google-signin`과 `react-native-keychain`은 CocoaPods/Gradle 자동 연결을 사용합니다.
+- 한국어 프로젝트 경로에서 CocoaPods 인코딩 오류가 나면 루트에서 `npm run pods:ios`를 실행합니다. 이 명령은 원래 `ios` 경로에서 UTF-8 출력 패치를 로드하며 Pods를 다른 경로에서 복사하지 않습니다.
 - iOS OAuth client ID와 reversed client ID URL scheme을 Google Cloud 값으로 받은 뒤에만 Info.plist에 추가합니다.
 - Android는 패키지명과 각 서명 변형의 SHA-1 설정을 Google Cloud에 등록해야 합니다.
 - 현재 저장소에는 실제 OAuth 값이 없으므로 시뮬레이터에서 live Google 로그인 성공을 검증할 수 없습니다. 설정 값과 백엔드가 준비되면 `CentraltonFront.xcworkspace`로 빌드하고 기기에서 확인하세요.

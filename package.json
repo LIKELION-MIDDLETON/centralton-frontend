@@ -6,6 +6,7 @@
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "lint": "eslint .",
+    "pods:ios": "sh scripts/pod-install-ios.sh",
     "start": "react-native start",
     "test": "jest"
   },

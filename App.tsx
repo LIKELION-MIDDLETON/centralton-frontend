@@ -8,6 +8,7 @@ import { SkinScreen } from './src/screens/skin/SkinScreen';
 import { TodayScreen } from './src/screens/today/TodayScreen';
 import { SkinSurveyScreen } from './src/screens/onboarding/SkinSurveyScreen';
 import { ProfileScreen } from './src/screens/profile/ProfileScreen';
+import { ProfileSetupScreen } from './src/screens/profile/ProfileSetupScreen';
 import { AuthScreen } from './src/screens/auth/AuthScreen';
 import { InitialPhotoScreen } from './src/screens/onboarding/InitialPhotoScreen';
 import { RecommendationResultScreen } from './src/screens/onboarding/RecommendationResultScreen';
@@ -18,6 +19,20 @@ if (__DEV__) {
 
 function ProductApp() {
   const controller = useSkincareDemo();
+
+  if (controller.authBootstrapLoading) {
+    return (
+      <SafeAreaView
+        testID="auth-bootstrap-loading"
+        className="flex-1 items-center justify-center bg-white px-6"
+        edges={['top', 'bottom']}
+      >
+        <View className="h-16 w-16 items-center justify-center rounded-full bg-aloe">
+          <View className="h-3 w-3 rounded-full bg-white" />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (
     controller.appStage === 'auth' ||
@@ -51,6 +66,14 @@ function ProductApp() {
     return (
       <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
         <ProfileScreen controller={controller} />
+      </SafeAreaView>
+    );
+  }
+
+  if (controller.appStage === 'profileSetup') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <ProfileSetupScreen controller={controller} />
       </SafeAreaView>
     );
   }

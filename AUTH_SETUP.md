@@ -1,0 +1,45 @@
+# Google 인증 설정
+
+프론트는 Google ID token을 Centralton 세션으로 교환합니다.
+
+1. Google Sign-In SDK가 반환한 `idToken`을 `POST /api/v1/auth/google`에 한 번만 보냅니다.
+2. 응답의 Centralton `accessToken`은 메모리에만 두고 이후 요청의 `Authorization: Bearer ...`에 사용합니다.
+3. 응답의 rotating `refreshToken`만 iOS Keychain/Android Keystore 계열 저장소에 기록합니다. Google ID token은 저장하지 않습니다.
+4. 401 응답은 한 번만 single-flight refresh 후 원래 요청을 재시도합니다. refresh가 실패하면 보안 저장소와 메모리 세션을 비웁니다.
+
+## 런타임 값
+
+OAuth client ID와 서버 주소는 저장소에 넣지 않습니다. 네이티브 호스트가 JS bundle을 시작하기 전에 다음 형태로 주입해야 합니다.
+
+```ts
+globalThis.__CENTRALTON_CONFIG__ = {
+  apiBaseUrl: 'https://api.example.com/api/v1',
+  googleWebClientId: '<WEB_CLIENT_ID_FOR_BACKEND_AUDIENCE>',
+  googleIosClientId: '<IOS_CLIENT_ID>',
+  googleIosReversedClientId: '<REVERSED_IOS_CLIENT_ID>',
+  enableMockGoogleAuth: false,
+  // 개발 빌드에서만 주입한다. 소스·로그·저장소에 기록하지 않는다.
+  devAuthHeaderValue: '',
+};
+```
+
+실제 값을 받기 전에는 빈 설정으로 남겨 두며 Google 로그인은 명시적인 설정 오류를 보여줍니다. 가짜 client ID, URL scheme, `GoogleService-Info.plist`, client secret은 만들지 않습니다.
+
+물리 기기에서 `localhost`는 백엔드가 실행 중인 개발 Mac이 아니라 기기 자신을 가리킵니다. 개발 시에는 Mac의 LAN 주소나 터널 주소를 사용하고, 배포 환경은 HTTPS API 주소를 주입하세요.
+
+## 가입 및 개발용 mock 경계
+
+- Google 계정 교환은 `POST /api/v1/auth/google`만 사용합니다. 이메일/비밀번호 가입과 Google 계정 연결 API는 제품 코드에 없습니다.
+- 세션의 `PROFILE_REQUIRED`는 추가 프로필 화면으로 이동합니다. `PUT /api/v1/me/profile`이 성공한 뒤에만 `SURVEY_REQUIRED` 피부 설문으로 이동합니다.
+- 프로필은 `nickname`(2~20자), `postalCode`(한국 우편번호 5자리), `addressLine1`(필수), `addressLine2`(선택)를 받습니다. 주소는 저장 성공 전까지 장기 저장하지 않고 로그·분석 이벤트에도 남기지 않습니다.
+- 개발 체크박스는 `__DEV__ && enableMockGoogleAuth`일 때만 보입니다. 선택하면 `POST /api/v1/dev/auth/mock-google`에 주입된 `X-Centralton-Dev-Auth` 헤더를 보내며, 응답의 정상 Centralton access/refresh session을 기존 저장·refresh 경계에 넣습니다. 운영 빌드에서는 이 경로가 렌더링·호출되지 않습니다.
+- 개발 플래그가 켜졌는데 `apiBaseUrl` 또는 dev header가 없으면 설정 오류를 표시합니다. 실제 header 값은 문서나 로그에 기록하지 않습니다.
+
+## 네이티브 준비
+
+- `@react-native-google-signin/google-signin`과 `react-native-keychain`은 CocoaPods/Gradle 자동 연결을 사용합니다.
+- iOS OAuth client ID와 reversed client ID URL scheme을 Google Cloud 값으로 받은 뒤에만 Info.plist에 추가합니다.
+- Android는 패키지명과 각 서명 변형의 SHA-1 설정을 Google Cloud에 등록해야 합니다.
+- 현재 저장소에는 실제 OAuth 값이 없으므로 시뮬레이터에서 live Google 로그인 성공을 검증할 수 없습니다. 설정 값과 백엔드가 준비되면 `CentraltonFront.xcworkspace`로 빌드하고 기기에서 확인하세요.
+
+이 프로젝트의 사진 분석·추천 화면은 AI v5 서비스 경계와 데모 fixture를 유지합니다. Google 세션이 발급되었다고 사진 AI API가 연결된 것으로 간주하지 않습니다.

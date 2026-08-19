@@ -327,6 +327,8 @@ The onboarding survey is the deliberate expressive peak of the application. It r
 ## Account and Activation Flow
 
 - The root entry is an authentication choice, never a protected data loading state. Returning members log in and enter the application directly.
+- Authentication is Google-only. New members complete one additional profile step before the existing skin survey; the profile step is part of the join flow, not a product tab.
+- The development mock-auth option is visually separated in a restrained amber block and is rendered only in development when the injected runtime flag is enabled.
 - New members follow one gated sequence: account creation → six required survey questions → one front-facing photo → transparent demo analysis boundary → one recommendation result → application tabs.
 - The bottom navigation and profile entry remain hidden until the recommendation result has been acknowledged.
 - The front-photo step uses a regular symmetrical face guide. The organic frame must never become a camera mask or alignment guide.

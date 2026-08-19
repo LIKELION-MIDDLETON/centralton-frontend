@@ -71,6 +71,9 @@ yarn-error.log
 # testing
 /coverage
 
+# Local design review artifacts
+/.impeccable/
+
 # Yarn
 .yarn/*
 !.yarn/patches

@@ -11,7 +11,6 @@ import { Pill } from '../../components/ui/Pill';
 import { SectionTitle } from '../../components/ui/SectionTitle';
 import { FaceGuide } from '../../components/scan/FaceGuide';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
-import { captureLabels } from '../../utils/copy';
 
 interface ScanScreenProps {
   controller: SkincareDemoController;
@@ -20,7 +19,6 @@ interface ScanScreenProps {
 export function ScanScreen({ controller }: ScanScreenProps) {
   const {
     scanStage,
-    captureIndex,
     beginScan,
     retryScan,
     goBackScan,
@@ -62,16 +60,16 @@ export function ScanScreen({ controller }: ScanScreenProps) {
 
       {scanStage === 'idle' ? (
         <>
-          <Card tone="aloe" className="mt-6 p-6">
-            <Pill label="사진 분석 연결 대기" tone="dark" />
-            <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
+          <View className="mt-7 border-b border-line pb-5">
+            <Pill label="사진 분석 연결 대기" tone="shade" />
+            <Text className="mt-5 text-[30px] font-light leading-9 tracking-tight text-ink">
               같은 자리, 같은 빛에서{`\n`}사진 기록을 남겨요.
             </Text>
-            <Text className="mt-4 text-sm leading-5 text-white">
+            <Text className="mt-3 text-sm leading-5 text-muted">
               사진 촬영과 분석 대기 상태를 먼저 제공하고, 실제 AI 응답이 연결되면
               결과를 저장합니다.
             </Text>
-          </Card>
+          </View>
           <View className="mt-5">
             <Button onPress={beginScan} testID="begin-scan">
               촬영 준비하기
@@ -121,36 +119,16 @@ export function ScanScreen({ controller }: ScanScreenProps) {
 
       {scanStage === 'capturing' ? (
         <View className="mt-6">
-          <View className="mb-4 flex-row gap-2">
-            {captureLabels.map((label, index) => (
-              <View
-                key={label}
-                className={`flex-1 rounded-full border px-2 py-2 ${
-                  index <= captureIndex
-                    ? 'border-aloe bg-aloe'
-                    : 'border-aloe bg-pistachio'
-                }`}
-              >
-                <Text
-                  className={`text-center text-xs font-semibold ${
-                    index <= captureIndex ? 'text-white' : 'text-aloe'
-                  }`}
-                >
-                  {label}
-                </Text>
-              </View>
-            ))}
-          </View>
           <FaceGuide />
           <Text className="mt-5 text-center text-2xl font-semibold text-ink">
-            {captureLabels[captureIndex]}
+            정면 사진 한 장
           </Text>
           <Text className="mt-2 text-center text-sm leading-5 text-muted">
-            얼굴을 천천히 움직이지 말고 안내된 각도에서 잠시 멈춰 주세요.
+            얼굴 전체가 보이도록 정면을 바라보고 잠시 멈춰 주세요.
           </Text>
           <View className="mt-6">
             <Button onPress={capture} testID="capture-photo">
-              {captureIndex === 2 ? '마지막 사진 촬영' : `${captureLabels[captureIndex]} 촬영`}
+              정면 사진 기록하기
             </Button>
           </View>
         </View>

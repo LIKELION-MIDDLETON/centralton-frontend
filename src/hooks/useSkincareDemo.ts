@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  demoSkincareService,
+  runtimeSkincareService,
   type SkincareService,
 } from '../services/skincareService';
 import { surveyQuestions } from '../mocks/survey';
@@ -10,9 +10,12 @@ import {
   AuthError,
   type AuthService,
 } from '../services/authService';
-import { toAiSurveyPayload } from '../services/surveyAdapter';
 import {
-  demoOnboardingService,
+  toAiSurveyPayload,
+  toBackendSurveyPayload,
+} from '../services/surveyAdapter';
+import {
+  runtimeOnboardingService,
   type OnboardingService,
 } from '../services/onboardingService';
 import { validateProfileSetup } from '../services/profileValidation';
@@ -25,12 +28,22 @@ import type {
   SurveyQuestion,
 } from '../types/survey';
 import type { InitialPhotoStage } from '../types/onboarding';
+import type {
+  PhotoAnalysisFile,
+  PhotoAnalysisResponse,
+} from '../types/photoAnalysis';
 import type { UserProfile } from '../types/profile';
 import type {
   ProfileField,
   ProfileFieldErrors,
   ProfileSetupInput,
 } from '../types/profile';
+import {
+  runtimePendingAnalysisStore,
+  type PendingAnalysisStore,
+} from '../storage/pendingAnalysisStore';
+import { photoPickerService } from '../services/photoPickerService';
+import type { PhotoPickerService, PhotoPickerSource } from '../types/photoPicker';
 
 export type AppStage =
   | 'auth'
@@ -40,6 +53,8 @@ export type AppStage =
   | 'survey'
   | 'initialPhoto'
   | 'recommendation'
+  | 'checkout'
+  | 'paymentComplete'
   | 'app'
   | 'profile';
 
@@ -60,9 +75,11 @@ const createEmptyProfileSetupInput = (): ProfileSetupInput => ({
 });
 
 export function useSkincareDemo(
-  service: SkincareService = demoSkincareService,
+  service: SkincareService = runtimeSkincareService,
   authService: AuthService = defaultAuthService,
-  onboardingService: OnboardingService = demoOnboardingService,
+  onboardingService: OnboardingService = runtimeOnboardingService,
+  pendingAnalysisStore: PendingAnalysisStore = runtimePendingAnalysisStore,
+  picker: PhotoPickerService = photoPickerService,
 ) {
   const [appStage, setAppStage] = useState<AppStage>('auth');
   const sessionGeneration = useRef(0);
@@ -83,6 +100,8 @@ export function useSkincareDemo(
   const [recommendationError, setRecommendationError] = useState<string | null>(
     null,
   );
+  const [selectedPurchaseDurationDays, setSelectedPurchaseDurationDays] =
+    useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<TabKey>('today');
   const [completedProducts, setCompletedProducts] = useState<string[]>([]);
   const [scanStage, setScanStage] = useState<ScanStage>('idle');
@@ -95,8 +114,18 @@ export function useSkincareDemo(
     createEmptySurveyAnswers,
   );
   const [surveyOtherDiagnosis, setSurveyOtherDiagnosis] = useState('');
+  const [surveySaving, setSurveySaving] = useState(false);
+  const [surveyError, setSurveyError] = useState<string | null>(null);
   const [initialPhotoStage, setInitialPhotoStage] =
     useState<InitialPhotoStage>('ready');
+  const [initialPhotoFile, setInitialPhotoFile] =
+    useState<PhotoAnalysisFile | null>(null);
+  const [initialPhotoError, setInitialPhotoError] = useState<string | null>(null);
+  const [photoAnalysisStatus, setPhotoAnalysisStatus] =
+    useState<PhotoAnalysisResponse['status'] | null>(null);
+  const [activeAnalysisId, setActiveAnalysisId] = useState<string | null>(null);
+  const [photoPickerLoading, setPhotoPickerLoading] = useState(false);
+  const photoAnalysisAbort = useRef<AbortController | null>(null);
 
   const surveySummaryItems = useMemo(
     () =>
@@ -167,14 +196,37 @@ export function useSkincareDemo(
     setSurveyIndex(0);
     setSurveyAnswers(createEmptySurveyAnswers());
     setSurveyOtherDiagnosis('');
+    setSurveySaving(false);
+    setSurveyError(null);
     setInitialPhotoStage('ready');
+    setInitialPhotoFile(null);
+    setInitialPhotoError(null);
+    setPhotoAnalysisStatus(null);
+    setActiveAnalysisId(null);
     setRecommendation(null);
+    setSelectedPurchaseDurationDays(null);
     setRecommendationError(null);
     const nextStage = stageForStatus(session.onboardingStatus);
+    pendingAnalysisStore.setScope?.(session.user.email);
+    const pendingAnalysisId = await pendingAnalysisStore.read().catch(() => null);
+    if (pendingAnalysisId && nextStage === 'initialPhoto') {
+      setActiveAnalysisId(pendingAnalysisId);
+      setInitialPhotoStage('error');
+      setInitialPhotoError(
+        '이전에 시작한 사진 분석이 남아 있어요. 분석을 이어서 확인해 주세요.',
+      );
+    } else if (pendingAnalysisId && nextStage !== 'initialPhoto') {
+      await pendingAnalysisStore.clear().catch(() => undefined);
+    }
     if (nextStage === 'app' || nextStage === 'recommendation') {
       await loadRecommendation(generation);
     }
-    if (generation === sessionGeneration.current) setAppStage(nextStage);
+    if (generation === sessionGeneration.current) {
+      setAppStage(nextStage);
+      if (nextStage === 'initialPhoto' && pendingAnalysisId && service.resumePhotoAnalysis) {
+        resumeInitialPhotoAnalysis(pendingAnalysisId).catch(() => undefined);
+      }
+    }
   };
 
   useEffect(() => {
@@ -204,11 +256,13 @@ export function useSkincareDemo(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authService]);
 
-  async function loadRecommendation(generation: number) {
+  async function loadRecommendation(generation: number, recommendationId?: string | null) {
     setRecommendationLoading(true);
     setRecommendationError(null);
     try {
-      const result = await service.getRecommendation();
+      const result = recommendationId && service.getRecommendationById
+        ? await service.getRecommendationById(recommendationId)
+        : await service.getRecommendation();
       if (generation !== sessionGeneration.current) return null;
       setRecommendation(result);
       return result;
@@ -302,7 +356,13 @@ export function useSkincareDemo(
       setSurveyIndex(0);
       setSurveyAnswers(createEmptySurveyAnswers());
       setSurveyOtherDiagnosis('');
+      setSurveySaving(false);
+      setSurveyError(null);
       setInitialPhotoStage('ready');
+      setInitialPhotoFile(null);
+      setInitialPhotoError(null);
+      setPhotoAnalysisStatus(null);
+      setActiveAnalysisId(null);
       setAppStage(stageForStatus(result.onboardingStatus));
       return true;
     } catch (error) {
@@ -378,17 +438,85 @@ export function useSkincareDemo(
     setSurveyIndex(current => Math.min(current + 1, surveyQuestions.length - 1));
   };
 
-  const completeSurvey = () => {
+  const completeSurvey = async () => {
     if (!surveyQuestions.every(isSurveyQuestionValid)) return;
-    setInitialPhotoStage('ready');
-    setAppStage('initialPhoto');
+    if (surveySaving) return;
+    const generation = sessionGeneration.current;
+    setSurveySaving(true);
+    setSurveyError(null);
+    try {
+      if (onboardingService.saveSurvey) {
+        await onboardingService.saveSurvey(
+          toBackendSurveyPayload(surveyAnswers, surveyOtherDiagnosis),
+        );
+      }
+      if (generation !== sessionGeneration.current) return;
+      setInitialPhotoStage('ready');
+      setAppStage('initialPhoto');
+    } catch (error) {
+      if (generation === sessionGeneration.current) {
+        setSurveyError(
+          error instanceof Error
+            ? error.message
+            : '피부 프로필을 저장하지 못했어요. 다시 시도해 주세요.',
+        );
+      }
+    } finally {
+      if (generation === sessionGeneration.current) setSurveySaving(false);
+    }
   };
 
-  const captureInitialPhoto = () => setInitialPhotoStage('captured');
-  const retakeInitialPhoto = () => setInitialPhotoStage('ready');
+  const captureInitialPhoto = (photo?: PhotoAnalysisFile) => {
+    photoAnalysisAbort.current?.abort();
+    photoAnalysisAbort.current = null;
+    setInitialPhotoFile(photo ?? null);
+    setInitialPhotoError(null);
+    setPhotoAnalysisStatus(null);
+    setInitialPhotoStage('captured');
+  };
+
+  const selectInitialPhoto = async (source: PhotoPickerSource) => {
+    if (photoPickerLoading) return;
+    setPhotoPickerLoading(true);
+    setInitialPhotoError(null);
+    try {
+      const photo = source === 'camera' ? await picker.capture() : await picker.pick();
+      captureInitialPhoto(photo);
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: unknown }).code)
+        : '';
+      if (code !== 'PHOTO_PICKER_CANCELLED') {
+        setInitialPhotoStage('error');
+        setInitialPhotoError(
+          error instanceof Error
+            ? error.message
+            : '사진을 준비하지 못했어요. 카메라 또는 사진 보관함에서 다시 시도해 주세요.',
+        );
+      }
+    } finally {
+      setPhotoPickerLoading(false);
+    }
+  };
+
+  const retakeInitialPhoto = () => {
+    photoAnalysisAbort.current?.abort();
+    photoAnalysisAbort.current = null;
+    setInitialPhotoFile(null);
+    pendingAnalysisStore.clear().catch(() => undefined);
+    setActiveAnalysisId(null);
+    setInitialPhotoError(null);
+    setPhotoAnalysisStatus(null);
+    setInitialPhotoStage('ready');
+  };
 
   const backFromInitialPhoto = () => {
-    if (initialPhotoStage === 'uploading' || initialPhotoStage === 'analyzing') {
+    if (
+      initialPhotoStage === 'uploading' ||
+      initialPhotoStage === 'waitingForPhotoAnalysis' ||
+      initialPhotoStage === 'analyzing' ||
+      initialPhotoStage === 'recommending'
+    ) {
       return;
     }
     setSurveyIndex(surveyQuestions.length - 1);
@@ -397,10 +525,61 @@ export function useSkincareDemo(
 
   const uploadInitialPhoto = async () => {
     if (initialPhotoStage !== 'captured' && initialPhotoStage !== 'error') return;
+    if (initialPhotoStage === 'error' && activeAnalysisId && service.resumePhotoAnalysis) {
+      await resumeInitialPhotoAnalysis();
+      return;
+    }
     const generation = sessionGeneration.current;
+    const abortController = new AbortController();
+    photoAnalysisAbort.current?.abort();
+    photoAnalysisAbort.current = abortController;
     setInitialPhotoStage('uploading');
+    setInitialPhotoError(null);
     setRecommendationError(null);
     try {
+      if (service.startPhotoAnalysis) {
+        const completion = await service.startPhotoAnalysis(
+          initialPhotoFile ?? { uri: '', type: 'image/jpeg' },
+          {
+            onAnalysisCreated: analysis => {
+              if (generation === sessionGeneration.current) {
+                setActiveAnalysisId(analysis.id);
+                pendingAnalysisStore.write(analysis.id).catch(() => undefined);
+              }
+            },
+            onStatus: analysis => {
+              if (generation !== sessionGeneration.current) return;
+              setPhotoAnalysisStatus(analysis.status);
+              if (analysis.status === 'WAITING_FOR_PHOTO_ANALYSIS') {
+                setInitialPhotoStage('waitingForPhotoAnalysis');
+              } else if (analysis.status === 'ANALYZING') {
+                setInitialPhotoStage('analyzing');
+              } else if (analysis.status === 'RECOMMENDING') {
+                setInitialPhotoStage('recommending');
+              }
+            },
+            signal: abortController.signal,
+          },
+        );
+        if (generation !== sessionGeneration.current) return;
+        const result = await loadRecommendation(generation, completion.recommendationId);
+        if (generation !== sessionGeneration.current) return;
+        if (!result) {
+          setInitialPhotoStage('error');
+          setInitialPhotoError('추천 결과를 불러오지 못했어요. 다시 시도해 주세요.');
+          return;
+        }
+        setInitialPhotoStage('recommending');
+        await pendingAnalysisStore.clear().catch(() => undefined);
+        setActiveAnalysisId(null);
+        setAppStage('recommendation');
+        return;
+      }
+
+      // Explicit demo/test boundary. It does not claim an upload or AI call.
+      if (!onboardingService.uploadFrontPhoto) {
+        throw new Error('사진 업로드 서비스를 사용할 수 없어요. 다시 시도해 주세요.');
+      }
       await onboardingService.uploadFrontPhoto();
       if (generation !== sessionGeneration.current) return;
       setInitialPhotoStage('analyzing');
@@ -410,12 +589,32 @@ export function useSkincareDemo(
       if (generation !== sessionGeneration.current) return;
       if (!result) {
         setInitialPhotoStage('error');
+        setInitialPhotoError('추천 결과를 불러오지 못했어요. 다시 시도해 주세요.');
         return;
       }
+      await pendingAnalysisStore.clear().catch(() => undefined);
+      setActiveAnalysisId(null);
       setAppStage('recommendation');
-    } catch {
+    } catch (error) {
       if (generation === sessionGeneration.current) {
+        if (
+          error &&
+          typeof error === 'object' &&
+          (error as { code?: unknown }).code === 'ANALYSIS_FAILED'
+        ) {
+          pendingAnalysisStore.clear().catch(() => undefined);
+          setActiveAnalysisId(null);
+        }
         setInitialPhotoStage('error');
+        setInitialPhotoError(
+          error instanceof Error
+            ? error.message
+            : '사진을 처리하지 못했어요. 다시 시도해 주세요.',
+        );
+      }
+    } finally {
+      if (photoAnalysisAbort.current === abortController) {
+        photoAnalysisAbort.current = null;
       }
     }
   };
@@ -425,7 +624,110 @@ export function useSkincareDemo(
     loadRecommendation(generation);
   };
 
+  const resumeInitialPhotoAnalysis = async (analysisIdOverride?: string) => {
+    const analysisId = analysisIdOverride ?? activeAnalysisId;
+    if (!analysisId || !service.resumePhotoAnalysis) return false;
+    const generation = sessionGeneration.current;
+    const abortController = new AbortController();
+    photoAnalysisAbort.current?.abort();
+    photoAnalysisAbort.current = abortController;
+    setInitialPhotoError(null);
+    setInitialPhotoStage('analyzing');
+    try {
+      const completion = await service.resumePhotoAnalysis(analysisId, {
+        onStatus: analysis => {
+          if (generation !== sessionGeneration.current) return;
+          setPhotoAnalysisStatus(analysis.status);
+          if (analysis.status === 'WAITING_FOR_PHOTO_ANALYSIS') {
+            setInitialPhotoStage('waitingForPhotoAnalysis');
+          } else if (analysis.status === 'ANALYZING') {
+            setInitialPhotoStage('analyzing');
+          } else if (analysis.status === 'RECOMMENDING') {
+            setInitialPhotoStage('recommending');
+          }
+        },
+        signal: abortController.signal,
+      });
+      if (generation !== sessionGeneration.current) return false;
+      const result = await loadRecommendation(generation, completion.recommendationId);
+      if (!result) {
+        setInitialPhotoStage('error');
+        setInitialPhotoError('추천 결과를 불러오지 못했어요. 다시 시도해 주세요.');
+        return false;
+      }
+      setInitialPhotoStage('recommending');
+      await pendingAnalysisStore.clear().catch(() => undefined);
+      setActiveAnalysisId(null);
+      setAppStage('recommendation');
+      return true;
+    } catch (error) {
+      if (generation !== sessionGeneration.current) return false;
+      if (
+        error &&
+        typeof error === 'object' &&
+        (error as { code?: unknown }).code === 'ANALYSIS_FAILED'
+      ) {
+        pendingAnalysisStore.clear().catch(() => undefined);
+        setActiveAnalysisId(null);
+      }
+      setInitialPhotoStage('error');
+      setInitialPhotoError(
+        error instanceof Error
+          ? error.message
+          : '분석을 이어가지 못했어요. 다시 시도해 주세요.',
+      );
+      return false;
+    } finally {
+      if (photoAnalysisAbort.current === abortController) {
+        photoAnalysisAbort.current = null;
+      }
+    }
+  };
+
+  const cancelInitialPhotoAnalysis = () => {
+    if (!photoAnalysisAbort.current) return;
+    sessionGeneration.current += 1;
+    photoAnalysisAbort.current.abort();
+    photoAnalysisAbort.current = null;
+    setInitialPhotoStage('error');
+    setInitialPhotoError('사진 분석을 취소했어요. 원하면 다시 시도할 수 있어요.');
+  };
+
   const confirmRecommendation = () => {
+    if (recommendation) setAppStage('app');
+  };
+
+  const beginDemoCheckout = () => {
+    const firstAvailable = recommendation?.purchaseOptions.find(
+      option => option.totalPrice !== null,
+    );
+    if (recommendation?.products.length && firstAvailable) {
+      setSelectedPurchaseDurationDays(firstAvailable.durationDays);
+      setAppStage('checkout');
+    }
+  };
+
+  const selectPurchaseDurationDays = (durationDays: number) => {
+    const available = recommendation?.purchaseOptions.some(
+      option => option.durationDays === durationDays && option.totalPrice !== null,
+    );
+    if (available) setSelectedPurchaseDurationDays(durationDays);
+  };
+
+  const cancelDemoCheckout = () => {
+    if (recommendation) setAppStage('recommendation');
+  };
+
+  const completeDemoPayment = () => {
+    const selected = recommendation?.purchaseOptions.find(
+      option => option.durationDays === selectedPurchaseDurationDays,
+    );
+    if (recommendation?.products.length && selected && selected.totalPrice !== null) {
+      setAppStage('paymentComplete');
+    }
+  };
+
+  const finishDemoPayment = () => {
     if (recommendation) setAppStage('app');
   };
 
@@ -458,10 +760,6 @@ export function useSkincareDemo(
   };
 
   const capture = async () => {
-    if (captureIndex < 2) {
-      setCaptureIndex(current => current + 1);
-      return;
-    }
     setActionError(null);
     setScanStage('analyzing');
     const generation = sessionGeneration.current;
@@ -489,6 +787,8 @@ export function useSkincareDemo(
 
   const logout = async () => {
     sessionGeneration.current += 1;
+    photoAnalysisAbort.current?.abort();
+    photoAnalysisAbort.current = null;
     const generation = sessionGeneration.current;
     setAuthLoading(true);
     try {
@@ -505,6 +805,7 @@ export function useSkincareDemo(
       setProfileSetupError(null);
       setProfileSetupLoading(false);
       setRecommendation(null);
+      setSelectedPurchaseDurationDays(null);
       setRecommendationLoading(false);
       setRecommendationError(null);
       setActiveTab('today');
@@ -517,7 +818,16 @@ export function useSkincareDemo(
       setSurveyIndex(0);
       setSurveyAnswers(createEmptySurveyAnswers());
       setSurveyOtherDiagnosis('');
+      setSurveySaving(false);
+      setSurveyError(null);
       setInitialPhotoStage('ready');
+      setInitialPhotoFile(null);
+      setInitialPhotoError(null);
+      setPhotoAnalysisStatus(null);
+      setActiveAnalysisId(null);
+      setPhotoPickerLoading(false);
+      await pendingAnalysisStore.clear().catch(() => undefined);
+      pendingAnalysisStore.setScope?.(null);
     }
   };
 
@@ -547,6 +857,12 @@ export function useSkincareDemo(
     recommendationError,
     retryRecommendation,
     confirmRecommendation,
+    beginDemoCheckout,
+    cancelDemoCheckout,
+    completeDemoPayment,
+    finishDemoPayment,
+    selectedPurchaseDurationDays,
+    selectPurchaseDurationDays,
     activeTab,
     setActiveTab,
     completedProducts,
@@ -569,13 +885,23 @@ export function useSkincareDemo(
     setSurveyOtherDiagnosis,
     surveySummaryItems,
     surveyPayload,
+    surveySaving,
+    surveyError,
     currentSurveyValid,
     toggleSurveyAnswer,
     previousSurveyQuestion,
     nextSurveyQuestion,
     completeSurvey,
     initialPhotoStage,
+    initialPhotoFile,
+    photoPickerLoading,
+    initialPhotoError,
+    photoAnalysisStatus,
+    activeAnalysisId,
+    resumeInitialPhotoAnalysis,
+    cancelInitialPhotoAnalysis,
     captureInitialPhoto,
+    selectInitialPhoto,
     retakeInitialPhoto,
     backFromInitialPhoto,
     uploadInitialPhoto,

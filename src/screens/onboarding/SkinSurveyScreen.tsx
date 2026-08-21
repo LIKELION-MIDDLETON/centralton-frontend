@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ElementRef } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { BrandWordmark } from '../../components/brand/BrandWordmark';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
 import { surveyQuestions } from '../../mocks/survey';
 
@@ -18,6 +19,8 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
     previousSurveyQuestion,
     nextSurveyQuestion,
     completeSurvey,
+    surveySaving,
+    surveyError,
   } = controller;
   const chatRef = useRef<ElementRef<typeof ScrollView>>(null);
   const question = surveyQuestions[surveyIndex];
@@ -50,9 +53,7 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
       className="w-full max-w-[640px] flex-1 self-center bg-white"
     >
       <View className="flex-row items-center justify-between px-5 pb-3 pt-5">
-        <Text className="text-base font-bold tracking-tight text-ink">
-          Morrow
-        </Text>
+        <BrandWordmark />
         <View className="rounded-full border border-aloe bg-aloe px-3 py-2">
           <Text className="text-xs font-semibold text-white">
             피부 프로필 · {surveyIndex + 1}/{surveyQuestions.length}
@@ -67,7 +68,7 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <View className="mb-5 max-w-[86%] self-start rounded-[24px] rounded-tl-md bg-ink px-5 py-4">
-          <Text className="text-xs font-semibold text-olive">MORROW 상담</Text>
+          <Text className="text-xs font-semibold text-olive">PACKLY 상담</Text>
           <Text className="mt-2 text-base leading-6 text-white">
             가입을 위해 피부 프로필을 차근차근 확인할게요. 아래 드로어에서 답을
             골라주세요.
@@ -121,7 +122,7 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
 
       <View
         testID="survey-answer-drawer"
-        className="max-h-[48%] rounded-t-[30px] border-t border-line bg-cream px-5 pb-3 pt-3"
+        className="shrink-0 rounded-t-[30px] border-t border-line bg-cream px-5 pb-3 pt-3"
       >
         <View className="mb-3 h-1 w-10 self-center rounded-full bg-line" />
         <View className="flex-row items-center justify-between">
@@ -201,8 +202,8 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ disabled: !currentSurveyValid }}
-            disabled={!currentSurveyValid}
+            accessibilityState={{ disabled: !currentSurveyValid || surveySaving }}
+            disabled={!currentSurveyValid || surveySaving}
             onPress={finalQuestion ? completeSurvey : nextSurveyQuestion}
             testID={finalQuestion ? 'survey-complete' : 'survey-next'}
             className={`min-h-12 flex-[1.5] items-center justify-center rounded-full border border-aloe px-4 ${
@@ -214,10 +215,19 @@ export function SkinSurveyScreen({ controller }: SkinSurveyScreenProps) {
                 currentSurveyValid ? 'text-white' : 'text-aloe'
               }`}
             >
-              {finalQuestion ? '설문 완료하고 촬영하기' : '다음 문항'}
+              {finalQuestion
+                ? surveySaving
+                  ? '프로필 저장 중…'
+                  : '설문 완료하고 촬영하기'
+                : '다음 문항'}
             </Text>
           </Pressable>
         </View>
+        {surveyError ? (
+          <Text accessibilityLiveRegion="polite" className="mt-3 text-center text-sm font-semibold text-ink">
+            {surveyError}
+          </Text>
+        ) : null}
       </View>
     </View>
   );

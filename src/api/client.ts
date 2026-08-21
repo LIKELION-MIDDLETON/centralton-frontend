@@ -48,6 +48,9 @@ export interface ApiClient {
 
 type FetchImplementation = typeof fetch;
 
+const isFormDataBody = (body: unknown): body is FormData =>
+  typeof FormData !== 'undefined' && body instanceof FormData;
+
 const normalizePath = (path: string) => (path.startsWith('/') ? path : `/${path}`);
 
 async function responseBody(response: Response): Promise<unknown> {
@@ -62,8 +65,10 @@ async function errorFromResponse(response: Response): Promise<ApiError> {
   const body = await responseBody(response);
   const record = body && typeof body === 'object' ? body as Record<string, unknown> : {};
   const message =
-    typeof record.message === 'string'
-      ? record.message
+    typeof record.detail === 'string'
+      ? record.detail
+      : typeof record.message === 'string'
+        ? record.message
       : `요청을 완료하지 못했습니다. (${response.status})`;
   const code = typeof record.code === 'string' ? record.code : undefined;
   return new ApiError(message, response.status, code, body);
@@ -148,9 +153,10 @@ export function createApiClient(
   ): Promise<T> {
     if (!normalizedBaseUrl) throw new ApiConfigurationError();
 
+    const multipart = isFormDataBody(options.body);
     const headers: Record<string, string> = {
       Accept: 'application/json',
-      'Content-Type': 'application/json',
+      ...(multipart ? {} : { 'Content-Type': 'application/json' }),
       ...options.headers,
     };
     if (!options.skipAuth && accessToken) {
@@ -161,7 +167,12 @@ export function createApiClient(
       `${normalizedBaseUrl}${normalizePath(path)}`,
       {
         method: options.method ?? 'GET',
-        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        body:
+          options.body === undefined
+            ? undefined
+            : multipart
+              ? (options.body as RequestInit['body'])
+              : JSON.stringify(options.body),
         signal: options.signal,
         headers,
       },

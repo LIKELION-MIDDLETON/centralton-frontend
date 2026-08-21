@@ -141,7 +141,13 @@ test('회원가입은 약관 동의와 필수 설문·사진 분석 뒤 추천 �
     }),
   ).toHaveLength(2);
 
-  await press(renderer, 'confirm-recommendation');
+  await press(renderer, 'begin-demo-checkout');
+  expect(renderer.root.findByProps({ testID: 'demo-checkout-screen' })).toBeTruthy();
+  await pressAndRunTimers(renderer, 'complete-demo-payment');
+  expect(
+    renderer.root.findByProps({ testID: 'demo-payment-complete-screen' }),
+  ).toBeTruthy();
+  await press(renderer, 'finish-demo-payment');
   expect(renderer.root.findByProps({ testID: 'tab-today' })).toBeTruthy();
   jest.useRealTimers();
 });
@@ -153,8 +159,6 @@ test('메인 사진 기록은 분석 대기와 재시도 경계를 제공한다'
   await press(renderer, 'tab-scan');
   await press(renderer, 'begin-scan');
   await press(renderer, 'retry-scan');
-  await press(renderer, 'capture-photo');
-  await press(renderer, 'capture-photo');
   await pressAndRunTimers(renderer, 'capture-photo');
 
   expect(renderer.root.findByProps({ testID: 'scan-screen' })).toBeTruthy();

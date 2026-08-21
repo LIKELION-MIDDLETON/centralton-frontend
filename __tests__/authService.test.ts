@@ -253,6 +253,39 @@ describe('createAuthService', () => {
     expect(isAuthCancelledError(error)).toBe(true);
   });
 
+  it('does not let a stale Google exchange repopulate a session after logout', async () => {
+    let resolveExchange!: (value: typeof backendSession) => void;
+    const exchange = new Promise<typeof backendSession>(resolve => {
+      resolveExchange = resolve;
+    });
+    const tokenStore = new MemoryTokenStore();
+    const service = createAuthService({
+      apiClient: fakeApi(jest.fn()),
+      authApi: {
+        exchangeGoogleIdToken: jest.fn().mockReturnValue(exchange),
+        refresh: jest.fn(),
+        me: jest.fn(),
+        logout: jest.fn().mockResolvedValue(undefined),
+        updateProfile: jest.fn(),
+        mockGoogle: jest.fn(),
+      },
+      tokenStore,
+      googleProvider: {
+        signIn: jest.fn().mockResolvedValue({ idToken: 'stale-google-token' }),
+        signOut: jest.fn(),
+      },
+    });
+
+    const signIn = service.signInWithGoogle();
+    await Promise.resolve();
+    const logout = service.logout();
+    resolveExchange(backendSession);
+
+    await expect(signIn).rejects.toMatchObject({ code: 'AUTH_SESSION_EXPIRED' });
+    await logout;
+    await expect(tokenStore.read()).resolves.toBeNull();
+  });
+
   it('reports missing OAuth configuration before opening the provider', async () => {
     const provider = createGoogleAuthProvider({
       googleWebClientId: '',

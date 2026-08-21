@@ -1,5 +1,4 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Pill } from '../../components/ui/Pill';
 import { ProfileShortcut } from '../../components/profile/ProfileShortcut';
@@ -9,7 +8,32 @@ interface TodayScreenProps {
   controller: SkincareDemoController;
 }
 
-const formatPrice = (price: number) => `${price.toLocaleString('ko-KR')}원`;
+const formatPrice = (price: number | null | undefined) =>
+  typeof price === 'number' && Number.isFinite(price)
+    ? `${price.toLocaleString('ko-KR')}원`
+    : null;
+const productPriceLabel = (product: {
+  dailyPrice: number | null;
+  dailyUsage: string | null;
+  salePrice: number | null;
+  totalCapacity: string | null;
+  price: number | null;
+}) => {
+  if (product.dailyPrice !== null || product.dailyUsage) {
+    return [
+      product.dailyPrice !== null ? `1일 예상 ${formatPrice(product.dailyPrice)}` : null,
+      product.dailyUsage ? `사용량 ${product.dailyUsage}/일` : null,
+    ].filter(Boolean).join(' · ');
+  }
+  return [
+    product.salePrice !== null || product.price !== null
+      ? `판매가 ${formatPrice(product.salePrice ?? product.price)}`
+      : null,
+    product.totalCapacity ? `총 용량 ${product.totalCapacity}` : null,
+  ].filter(Boolean).join(' · ') || null;
+};
+const productIdFor = (product: { id?: string | null; goodsNo: string; slot: string; name: string }, index: number) =>
+  product.id || product.goodsNo || `${product.slot || product.name || 'product'}-${index}`;
 
 export function TodayScreen({ controller }: TodayScreenProps) {
   const {
@@ -17,7 +41,6 @@ export function TodayScreen({ controller }: TodayScreenProps) {
     currentUser,
     completedProducts,
     toggleProduct,
-    setSosOpen,
     feedback,
     setFeedback,
   } = controller;
@@ -36,10 +59,16 @@ export function TodayScreen({ controller }: TodayScreenProps) {
   }
 
   const products = [...recommendation.products].sort(
-    (a, b) => a.order - b.order,
+    (a, b) => a.displayOrder - b.displayOrder,
   );
-  const completedCount = products.filter(product =>
-    completedProducts.includes(product.goodsNo),
+  const basicRoutine = products
+    .filter(product => product.isCoreRoutine && product.applicationOrder !== null)
+    .sort((a, b) => (a.applicationOrder ?? Infinity) - (b.applicationOrder ?? Infinity));
+  const recommendedTogether = products.filter(
+    product => !(product.isCoreRoutine && product.applicationOrder !== null),
+  );
+  const completedCount = basicRoutine.filter((product, index) =>
+    completedProducts.includes(productIdFor(product, index)),
   ).length;
   const lowConfidence = recommendation.confidence < 0.5;
 
@@ -77,20 +106,20 @@ export function TodayScreen({ controller }: TodayScreenProps) {
         </Card>
       ) : null}
 
-      <Card tone="aloe" className="mt-6 overflow-hidden p-6">
+      <View className="mt-7 border-b border-line pb-5">
         <View className="flex-row items-center justify-between">
-          <Pill label={lowConfidence ? '참고용 결과' : '오늘의 포커스'} tone="dark" />
-          <Text className="text-sm font-semibold text-white">
+          <Pill label={lowConfidence ? '참고용 결과' : '오늘의 포커스'} tone="shade" />
+          <Text className="text-sm font-semibold text-aloe">
             {Math.round(recommendation.confidence * 100)}% 신뢰도
           </Text>
         </View>
-        <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
+        <Text className="mt-5 text-[30px] font-light leading-9 tracking-tight text-ink">
           {recommendation.headline}
         </Text>
-        <Text className="mt-4 text-sm leading-5 text-white">
+        <Text className="mt-3 text-sm leading-5 text-muted">
           {recommendation.summary}
         </Text>
-      </Card>
+      </View>
 
       {lowConfidence ? (
         <View className="mt-4 rounded-card border border-aloe bg-pistachio px-5 py-4">
@@ -104,38 +133,39 @@ export function TodayScreen({ controller }: TodayScreenProps) {
       <View className="mb-4 mt-8 flex-row items-end justify-between">
         <View>
           <Text className="text-[22px] font-semibold tracking-tight text-ink">
-            오늘 바르는 순서
+            기본 루틴
           </Text>
           <Text className="mt-1 text-sm text-muted">
-            {completedCount}/{products.length} 단계 완료
+            {completedCount}/{basicRoutine.length} 단계 완료
           </Text>
         </View>
-        <Pill label="추천 제품" tone="shade" />
+        <Pill label="토너 · 로션 · 크림" tone="shade" />
       </View>
 
-      {products.length === 0 ? (
+      {basicRoutine.length === 0 ? (
         <Card tone="pistachio">
           <Text className="text-base font-semibold text-ink">
-            오늘 표시할 제품이 없어요.
+            기본 루틴 제품이 아직 없어요.
           </Text>
           <Text className="mt-2 text-sm leading-5 text-muted">
-            추천 결과를 다시 확인해 주세요.
+            서버 추천 결과에 applicationOrder가 있는 제품이 표시됩니다.
           </Text>
         </Card>
       ) : (
         <View className="overflow-hidden rounded-card border border-line bg-cream">
-          {products.map((product, index) => {
-            const completed = completedProducts.includes(product.goodsNo);
+          {basicRoutine.map((product, index) => {
+            const productId = productIdFor(product, index);
+            const completed = completedProducts.includes(productId);
             return (
               <Pressable
-                key={product.goodsNo || `${product.slot}-${index}`}
+                key={productId}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: completed }}
                 accessibilityLabel={`${product.name} 사용 완료`}
-                onPress={() => toggleProduct(product.goodsNo)}
-                testID={`today-product-${product.goodsNo}`}
+                onPress={() => toggleProduct(productId)}
+                testID={`today-product-${productId}`}
                 className={`flex-row px-5 py-5 ${
-                  index < products.length - 1 ? 'border-b border-line' : ''
+                  index < basicRoutine.length - 1 ? 'border-b border-line' : ''
                 } ${completed ? 'bg-pistachio' : 'bg-cream'}`}
               >
                 <View
@@ -150,7 +180,7 @@ export function TodayScreen({ controller }: TodayScreenProps) {
                       completed ? 'text-white' : 'text-aloe'
                     }`}
                   >
-                    {completed ? '✓' : product.order}
+                    {completed ? '✓' : product.applicationOrder}
                   </Text>
                 </View>
                 <View className="ml-4 flex-1">
@@ -167,15 +197,71 @@ export function TodayScreen({ controller }: TodayScreenProps) {
                   <Text className="mt-1 text-sm leading-5 text-muted">
                     {product.functionalInfo}
                   </Text>
-                  <Text className="mt-2 text-xs font-semibold text-ink">
-                    {formatPrice(product.price)}
-                  </Text>
+                  {product.recommendationReason?.trim() ? (
+                    <Text className="mt-2 text-sm leading-5 text-aloe">
+                      추천 이유 · {product.recommendationReason.trim()}
+                    </Text>
+                  ) : null}
+                  {productPriceLabel(product) ? (
+                    <Text className="mt-2 text-xs font-semibold text-ink">
+                      {productPriceLabel(product)}
+                    </Text>
+                  ) : null}
                 </View>
               </Pressable>
             );
           })}
         </View>
       )}
+
+      {recommendedTogether.length > 0 ? (
+        <View className="mt-8">
+          <View className="mb-3 flex-row items-end justify-between">
+            <View>
+              <Text className="text-[22px] font-semibold tracking-tight text-ink">
+                함께 추천된 제품
+              </Text>
+              <Text className="mt-1 text-sm text-muted">
+                별도 도포 순서를 정하지 않은 보조 제품 묶음
+              </Text>
+            </View>
+            <Pill label={`${recommendedTogether.length}개`} tone="shade" />
+          </View>
+          <View className="overflow-hidden rounded-card border border-line bg-cream">
+            {recommendedTogether.map((product, index) => (
+              <View
+                key={`${product.goodsNo || product.name || product.slot}-${index}`}
+                className={`p-5 ${index < recommendedTogether.length - 1 ? 'border-b border-line' : ''}`}
+              >
+                <View className="flex-row items-center justify-between">
+                  <Pill label={product.slot || '추천 제품'} tone="shade" />
+                  <Text className="text-xs font-semibold text-muted">
+                    함께 추천
+                  </Text>
+                </View>
+                <Text className="mt-3 text-base font-semibold text-ink">
+                  {product.brand} · {product.name}
+                </Text>
+                {product.functionalInfo ? (
+                  <Text className="mt-2 text-sm leading-5 text-muted">
+                    {product.functionalInfo}
+                  </Text>
+                ) : null}
+                {product.recommendationReason?.trim() ? (
+                  <Text className="mt-2 text-sm leading-5 text-aloe">
+                    추천 이유 · {product.recommendationReason.trim()}
+                  </Text>
+                ) : null}
+                {productPriceLabel(product) ? (
+                  <Text className="mt-2 text-xs font-semibold text-ink">
+                    {productPriceLabel(product)}
+                  </Text>
+                ) : null}
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       {recommendation.analysisSummary ? (
         <Card className="mt-6">
@@ -197,7 +283,6 @@ export function TodayScreen({ controller }: TodayScreenProps) {
             accessibilityState={{ selected: feedback === item }}
             onPress={() => {
               setFeedback(item);
-              if (item === '자극 있어요') setSosOpen(true);
             }}
             className={`min-h-12 flex-1 items-center justify-center rounded-full border px-2 ${
               feedback === item
@@ -216,27 +301,6 @@ export function TodayScreen({ controller }: TodayScreenProps) {
         ))}
       </View>
 
-      <View className="mt-8 rounded-card border border-ink bg-cream p-5">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1 pr-5">
-            <Text className="text-lg font-semibold text-ink">
-              피부가 불편하게 느껴지나요?
-            </Text>
-            <Text className="mt-2 text-sm leading-5 text-muted">
-              사용을 멈추고 상태를 기록하거나 상담 안내를 확인할 수 있어요.
-            </Text>
-          </View>
-          <View className="w-24">
-            <Button
-              variant="outline"
-              onPress={() => setSosOpen(true)}
-              testID="open-sos"
-            >
-              SOS
-            </Button>
-          </View>
-        </View>
-      </View>
     </ScrollView>
   );
 }

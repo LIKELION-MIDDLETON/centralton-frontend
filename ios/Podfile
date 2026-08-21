@@ -8,6 +8,21 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
+# react-native-image-crop-picker 0.51.1 still imports two legacy shadow/view
+# headers removed from React Native 0.87. The module does not reference these
+# declarations; remove only those stale imports before CocoaPods compiles it.
+pre_install do |_installer|
+  picker_header = File.expand_path('../node_modules/react-native-image-crop-picker/ios/src/ImageCropPicker.h', __dir__)
+  if File.exist?(picker_header)
+    contents = File.read(picker_header)
+    contents = contents.gsub("#import <React/RCTImageShadowView.h>\n", '')
+    contents = contents.gsub("#import <React/RCTImageView.h>\n", '')
+    contents = contents.gsub("#import \"RCTImageShadowView.h\"\n", '')
+    contents = contents.gsub("#import \"RCTImageView.h\"\n", '')
+    File.write(picker_header, contents)
+  end
+end
+
 # Google Sign-In brings Swift AppCheck dependencies into the static-library
 # React Native target; modular headers keep those pods importable without
 # changing the existing framework linkage choice.

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -58,22 +59,13 @@ export function AuthScreen({ controller }: AuthScreenProps) {
         contentContainerClassName="grow px-6 pb-10 pt-9"
         showsVerticalScrollIndicator={false}
       >
-        <Text className="text-base font-bold tracking-tight text-ink">Morrow</Text>
-
-        <View className="relative mt-14 pb-3 pr-2">
-          <View
-            className="absolute bottom-0 left-3 right-0 top-3 border border-aloe bg-pistachio"
-            style={styles.frameOffset}
+        <View className="mt-14 items-center">
+          <Image
+            accessibilityLabel="Packly 메인 로고"
+            source={require('../../../assets/main-logo.png')}
+            resizeMode="contain"
+            style={styles.logo}
           />
-          <View className="bg-aloe p-7" style={styles.frameMain}>
-            <Text className="mt-5 text-[38px] font-light leading-[43px] tracking-tight text-white">
-              정면 사진 한 장으로,{`\n`}나의 첫 루틴을.
-            </Text>
-            <Text className="mt-5 text-sm leading-6 text-white">
-              Google 계정으로 안전하게 시작하고, 필수 설문과 사진 분석을 거쳐
-              추천 세트를 확인해요.
-            </Text>
-          </View>
         </View>
 
         <View className="mt-16 gap-3">
@@ -236,16 +228,8 @@ export function AuthScreen({ controller }: AuthScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  frameOffset: {
-    borderTopLeftRadius: 58,
-    borderTopRightRadius: 98,
-    borderBottomRightRadius: 50,
-    borderBottomLeftRadius: 84,
-  },
-  frameMain: {
-    borderTopLeftRadius: 92,
-    borderTopRightRadius: 46,
-    borderBottomRightRadius: 96,
-    borderBottomLeftRadius: 42,
+  logo: {
+    height: 146,
+    width: 220,
   },
 });

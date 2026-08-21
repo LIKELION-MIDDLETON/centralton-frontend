@@ -23,7 +23,7 @@ globalThis.__CENTRALTON_CONFIG__ = {
 };
 ```
 
-실제 값을 받기 전에는 빈 설정으로 남겨 두며 Google 로그인은 명시적인 설정 오류를 보여줍니다. 가짜 client ID, URL scheme, `GoogleService-Info.plist`, client secret은 만들지 않습니다.
+로컬 실제 값은 Git에서 제외된 `.env.local`과 백엔드 `.env`에 둡니다. iOS callback에 필요한 공개 식별자인 URL scheme과 `GoogleService-Info.plist`는 `com.centralton.frontend`용 OAuth 클라이언트와 일치하도록 등록되어 있습니다. OAuth client secret은 모바일 앱과 저장소에서 사용하지 않습니다.
 
 로컬 개발에서는 저장소에 포함되지 않는 `.env.local`을 사용할 수 있습니다. Metro를 시작하기 전에 값을 shell 환경으로 내보냅니다.
 
@@ -50,8 +50,8 @@ npm start
 
 - `@react-native-google-signin/google-signin`과 `react-native-keychain`은 CocoaPods/Gradle 자동 연결을 사용합니다.
 - 한국어 프로젝트 경로에서 CocoaPods 인코딩 오류가 나면 루트에서 `npm run pods:ios`를 실행합니다. 이 명령은 원래 `ios` 경로에서 UTF-8 출력 패치를 로드하며 Pods를 다른 경로에서 복사하지 않습니다.
-- iOS OAuth client ID와 reversed client ID URL scheme을 Google Cloud 값으로 받은 뒤에만 Info.plist에 추가합니다.
-- Android는 패키지명과 각 서명 변형의 SHA-1 설정을 Google Cloud에 등록해야 합니다.
-- 현재 저장소에는 실제 OAuth 값이 없으므로 시뮬레이터에서 live Google 로그인 성공을 검증할 수 없습니다. 설정 값과 백엔드가 준비되면 `CentraltonFront.xcworkspace`로 빌드하고 기기에서 확인하세요.
+- iOS OAuth client ID, reversed client ID URL scheme과 `GoogleService-Info.plist`는 Google Cloud의 `Morrow iOS` 클라이언트에 맞춰져 있습니다.
+- Android debug OAuth 클라이언트에는 패키지명 `com.centralton.frontend`와 저장소 debug keystore SHA-1이 등록되어 있습니다. Play 배포 전에는 Play App Signing의 release SHA-1용 클라이언트를 별도로 추가해야 합니다.
+- OAuth 앱은 현재 테스트 모드입니다. Google Cloud 테스트 사용자로 등록된 계정만 로그인할 수 있으며 설정 전파에 시간이 걸릴 수 있습니다.
 
 이 프로젝트의 사진 분석·추천 화면은 AI v5 서비스 경계와 데모 fixture를 유지합니다. Google 세션이 발급되었다고 사진 AI API가 연결된 것으로 간주하지 않습니다.

@@ -345,16 +345,27 @@ export function createAuthService(options: CreateAuthServiceOptions = {}): AuthS
   const googleProvider = options.googleProvider ?? createGoogleAuthProvider(
     config,
   );
+  let operationGeneration = 0;
 
-  const saveSession = async (response: BackendAuthSessionResponse) => {
+  const saveSession = async (
+    response: BackendAuthSessionResponse,
+    generation?: number,
+  ) => {
+    if (generation !== undefined && generation !== operationGeneration) {
+      throw new AuthError('AUTH_SESSION_EXPIRED', '인증 상태가 변경되었어요.');
+    }
     const session = toAuthSession(response);
     await tokenStore.write(refreshTokenFromSession(session));
+    if (generation !== undefined && generation !== operationGeneration) {
+      throw new AuthError('AUTH_SESSION_EXPIRED', '인증 상태가 변경되었어요.');
+    }
     api.setAccessToken(session.accessToken ?? null);
     return session;
   };
 
   return {
     async restoreSession() {
+      const generation = ++operationGeneration;
       let stored: StoredRefreshToken | null;
       try {
         stored = await tokenStore.read();
@@ -364,8 +375,11 @@ export function createAuthService(options: CreateAuthServiceOptions = {}): AuthS
       if (!stored) return null;
       try {
         const response = await authApi.refresh(stored.refreshToken);
-        const session = await saveSession(response);
+        if (generation !== operationGeneration) return null;
+        const session = await saveSession(response, generation);
+        if (generation !== operationGeneration) return null;
         const meResponse = await authApi.me();
+        if (generation !== operationGeneration) return null;
         const me = meResponse.user ?? meResponse;
         if (!me?.id || !me.email) return session;
         return {
@@ -376,6 +390,7 @@ export function createAuthService(options: CreateAuthServiceOptions = {}): AuthS
             : session.onboardingStatus,
         };
       } catch {
+        if (generation !== operationGeneration) return null;
         try {
           await tokenStore.clear();
         } catch {
@@ -387,6 +402,7 @@ export function createAuthService(options: CreateAuthServiceOptions = {}): AuthS
     },
 
     async signInWithGoogle(termsAccepted) {
+      const generation = ++operationGeneration;
       let googleResult: GoogleAuthResult;
       try {
         googleResult = await googleProvider.signIn();
@@ -402,7 +418,7 @@ export function createAuthService(options: CreateAuthServiceOptions = {}): AuthS
           googleResult.idToken,
           termsAccepted,
         );
-        return await saveSession(response);
+        return await saveSession(response, generation);
       } catch (error) {
         throw toAuthError(error);
       } finally {
@@ -411,6 +427,7 @@ export function createAuthService(options: CreateAuthServiceOptions = {}): AuthS
     },
 
     async signInWithMockGoogle() {
+      const generation = ++operationGeneration;
       if (!__DEV__ || !config.enableMockGoogleAuth) {
         throw new AuthError(
           'AUTH_CONFIG_MISSING',
@@ -425,7 +442,7 @@ export function createAuthService(options: CreateAuthServiceOptions = {}): AuthS
       }
       try {
         const response = await authApi.mockGoogle(config.devAuthHeaderValue);
-        return await saveSession(response);
+        return await saveSession(response, generation);
       } catch (error) {
         throw toAuthError(error);
       }
@@ -440,15 +457,18 @@ export function createAuthService(options: CreateAuthServiceOptions = {}): AuthS
     },
 
     async logout() {
+      const generation = ++operationGeneration;
       let stored: StoredRefreshToken | null = null;
       try {
         stored = await tokenStore.read();
+        if (generation !== operationGeneration) return;
         if (stored) {
           await authApi.logout(stored.refreshToken);
         }
       } catch {
         // Server revoke is best effort; local secure state is always cleared.
       } finally {
+        if (generation !== operationGeneration) return;
         try {
           await tokenStore.clear();
         } catch {

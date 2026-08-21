@@ -1,7 +1,6 @@
 import { LogBox, StatusBar, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { BottomTabs } from './src/components/navigation/BottomTabs';
-import { SosSheet } from './src/components/feedback/SosSheet';
 import { useSkincareDemo } from './src/hooks/useSkincareDemo';
 import { ScanScreen } from './src/screens/scan/ScanScreen';
 import { SkinScreen } from './src/screens/skin/SkinScreen';
@@ -12,9 +11,14 @@ import { ProfileSetupScreen } from './src/screens/profile/ProfileSetupScreen';
 import { AuthScreen } from './src/screens/auth/AuthScreen';
 import { InitialPhotoScreen } from './src/screens/onboarding/InitialPhotoScreen';
 import { RecommendationResultScreen } from './src/screens/onboarding/RecommendationResultScreen';
+import { DemoCheckoutScreen } from './src/screens/payment/DemoCheckoutScreen';
+import { DemoPaymentCompleteScreen } from './src/screens/payment/DemoPaymentCompleteScreen';
 
 if (__DEV__) {
-  LogBox.ignoreLogs(['Attempted to import the module']);
+  LogBox.ignoreLogs([
+    'Attempted to import the module',
+    'RCTScrollViewComponentView implements focusItemsInRect',
+  ]);
 }
 
 function ProductApp() {
@@ -86,6 +90,22 @@ function ProductApp() {
     );
   }
 
+  if (controller.appStage === 'checkout') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <DemoCheckoutScreen controller={controller} />
+      </SafeAreaView>
+    );
+  }
+
+  if (controller.appStage === 'paymentComplete') {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+        <DemoPaymentCompleteScreen controller={controller} />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
       <View className="flex-1">
@@ -102,11 +122,6 @@ function ProductApp() {
       <BottomTabs
         activeTab={controller.activeTab}
         onChange={controller.setActiveTab}
-      />
-      <SosSheet
-        visible={controller.sosOpen}
-        onClose={() => controller.setSosOpen(false)}
-        onReport={controller.submitSafetyReport}
       />
     </SafeAreaView>
   );

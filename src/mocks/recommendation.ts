@@ -20,9 +20,15 @@ export const demoRecommendationResponse = {
   생활수칙: ['세안 후 물기가 남아 있을 때 첫 제품을 발라 주세요.'],
   고지사항: '이 결과는 실제 진단이나 치료를 대신하지 않습니다.',
   총액: 54800,
+  총액_일일: 4000,
+  purchaseOptions: [
+    { durationDays: 14, label: '2주', totalPrice: 56000 },
+    { durationDays: 28, label: '4주', totalPrice: 112000 },
+  ],
   구성: [
     {
       순서: 1,
+      applicationOrder: 1,
       슬롯: '토너',
       goods_no: 'A000000182686',
       brand: '에스트라',
@@ -36,6 +42,7 @@ export const demoRecommendationResponse = {
     },
     {
       순서: 2,
+      applicationOrder: 2,
       슬롯: '로션',
       goods_no: 'A000000154321',
       brand: '라운드랩',
@@ -49,6 +56,7 @@ export const demoRecommendationResponse = {
     },
     {
       순서: 3,
+      applicationOrder: 3,
       슬롯: '크림',
       goods_no: 'A000000176543',
       brand: '일리윤',
@@ -64,6 +72,58 @@ export const demoRecommendationResponse = {
 } as const;
 
 export const demoRecommendation = normalizeRecommendation(demoRecommendationResponse);
+
+/**
+ * Contract fixture for the maximum-size recommendation bundle. The first
+ * three products are the basic routine; the remaining products are grouped as
+ * accompanying recommendations and deliberately have no application order.
+ */
+export const demoSevenProductRecommendationResponse = {
+  ...demoRecommendationResponse,
+  구성: [
+    ...demoRecommendationResponse.구성,
+    {
+      displayOrder: 4,
+      slot: '클렌저',
+      goodsNo: 'AUX-CLEANSER',
+      brand: '테스트브랜드',
+      name: '부드러운 클렌저',
+      price: 12000,
+      usageGroup: '함께 추천된 제품',
+    },
+    {
+      displayOrder: 5,
+      slot: '에센스/세럼',
+      goodsNo: 'AUX-SERUM',
+      brand: '테스트브랜드',
+      name: '수분 세럼',
+      price: 18000,
+      usageGroup: '함께 추천된 제품',
+    },
+    {
+      displayOrder: 6,
+      slot: '선케어',
+      goodsNo: 'AUX-SUN',
+      brand: '테스트브랜드',
+      name: '데일리 선케어',
+      price: 15000,
+      usageGroup: '함께 추천된 제품',
+    },
+    {
+      displayOrder: 7,
+      slot: '미스트/스페셜 케어',
+      goodsNo: 'AUX-MIST',
+      brand: '테스트브랜드',
+      name: '진정 미스트',
+      price: 11000,
+      usageGroup: '함께 추천된 제품',
+    },
+  ],
+} as const;
+
+export const demoSevenProductRecommendation = normalizeRecommendation(
+  demoSevenProductRecommendationResponse,
+);
 
 export const demoMedicalRecommendationResponse = {
   diagnosis: '확인이 필요한 피부 상태',

@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { BrandWordmark } from '../../components/brand/BrandWordmark';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
 import type { ProfileField } from '../../types/profile';
 
@@ -51,7 +52,7 @@ export function ProfileSetupScreen({ controller }: ProfileSetupScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <View className="flex-row items-center justify-between">
-          <Text className="text-base font-bold tracking-tight text-ink">Morrow</Text>
+          <BrandWordmark />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="로그아웃"

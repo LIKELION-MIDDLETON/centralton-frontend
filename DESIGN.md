@@ -332,8 +332,9 @@ The onboarding survey is the deliberate expressive peak of the application. It r
 - New members follow one gated sequence: account creation → six required survey questions → one front-facing photo → transparent demo analysis boundary → one recommendation result → application tabs.
 - The bottom navigation and profile entry remain hidden until the recommendation result has been acknowledged.
 - The front-photo step uses a regular symmetrical face guide. The organic frame must never become a camera mask or alignment guide.
-- The recommendation result leads with medical advice when present, then headline, summary, confidence, and a 0–3 product array in application order. It says recommendation and visual estimate, never diagnosis, prescription, or guaranteed effect.
-- Each product can open an external `goodsNo` detail link. There is no in-app quantity, duration, or cart calculation before the backend provides that contract.
+- The recommendation result leads with medical advice when present, then headline, summary, confidence, and a 0–7 product bundle. Only products with server `applicationOrder` appear in the basic routine; the rest are grouped as accompanying recommendations. It says recommendation and visual estimate, never diagnosis, prescription, or guaranteed effect.
+- Each product can show a backend `imageUrl` preview and open an external `goodsNo` detail link. A missing or failed image uses a quiet neutral placeholder rather than an invented product asset.
+- The recommendation screen offers one primary demo-checkout action and a secondary skip action. Checkout inherits the transactional light track, offers server-calculated 2-week and 4-week kit cards as a two-choice radio group, and labels every payment state as virtual. The completion screen repeats the selected duration and server total while stating that no real payment, order, or delivery occurred.
 
 ## Typography
 

@@ -14,9 +14,12 @@ interface InitialPhotoScreenProps {
 }
 
 export function InitialPhotoScreen({ controller }: InitialPhotoScreenProps) {
-  const { initialPhotoStage } = controller;
+  const { initialPhotoStage, photoPickerLoading } = controller;
   const busy =
-    initialPhotoStage === 'uploading' || initialPhotoStage === 'analyzing';
+    initialPhotoStage === 'uploading' ||
+    initialPhotoStage === 'waitingForPhotoAnalysis' ||
+    initialPhotoStage === 'analyzing' ||
+    initialPhotoStage === 'recommending';
 
   if (busy) {
     return (
@@ -28,18 +31,24 @@ export function InitialPhotoScreen({ controller }: InitialPhotoScreenProps) {
           <ActivityIndicator size="small" color="#ffffff" />
         </View>
         <Text className="mt-8 text-xs font-semibold text-aloe">
-          2 / 3 · 추천 준비
+          {initialPhotoStage === 'recommending'
+            ? '3 / 3 · 추천 준비'
+            : '2 / 3 · 분석'}
         </Text>
         <Text className="mt-3 text-center text-[30px] font-light leading-9 tracking-tight text-ink">
           {initialPhotoStage === 'uploading'
-            ? '정면 사진을 준비하고 있어요'
-            : '보이는 피부 특징을 확인하고 있어요'}
+            ? '사진을 업로드하고 있어요'
+            : initialPhotoStage === 'waitingForPhotoAnalysis'
+              ? '분석 대기 중이에요'
+              : initialPhotoStage === 'recommending'
+                ? '추천 결과를 정리하고 있어요'
+                : '사진을 분석하고 있어요'}
         </Text>
         <View className="mt-8 w-full rounded-[24px] bg-pistachio p-5">
           {[
-            ['사진 품질', '정면·조명·가림 확인'],
-            ['시각 특징', '홍조·피부결·건조 위험 추정'],
-            ['안전 정보', '필수 설문과 함께 추천 근거 정리'],
+            ['사진 업로드', '정면 사진 한 장 전송'],
+            ['분석 상태', '서버 상태를 확인하는 중'],
+            ['추천 결과', '완료 후 제품 묶음으로 안내'],
           ].map(([title, body]) => (
             <View key={title} className="mb-4 last:mb-0">
               <Text className="text-sm font-semibold text-ink">{title}</Text>
@@ -48,8 +57,17 @@ export function InitialPhotoScreen({ controller }: InitialPhotoScreenProps) {
           ))}
         </View>
         <Text className="mt-5 text-center text-xs leading-4 text-zinc-500">
-          실제 업로드가 아닌 로컬 데모 분석입니다.
+          분석 상태는 서버 응답에 맞춰 업데이트됩니다.
         </Text>
+        <View className="mt-6 w-full">
+          <Button
+            variant="outline"
+            onPress={controller.cancelInitialPhotoAnalysis}
+            testID="cancel-initial-photo-analysis"
+          >
+            분석 취소
+          </Button>
+        </View>
       </View>
     );
   }
@@ -90,7 +108,7 @@ export function InitialPhotoScreen({ controller }: InitialPhotoScreenProps) {
             정면 사진 1장이 준비됐어요.
           </Text>
           <Text className="mt-2 text-sm leading-5 text-muted">
-            얼굴 전체가 보이고 조명이 고르게 들어온 데모 사진입니다.
+            얼굴 전체가 보이고 조명이 고른 사진을 사용해 주세요.
           </Text>
         </View>
       ) : null}
@@ -101,7 +119,8 @@ export function InitialPhotoScreen({ controller }: InitialPhotoScreenProps) {
             사진을 처리하지 못했어요.
           </Text>
           <Text className="mt-2 text-sm leading-5 text-muted">
-            사진을 다시 확인한 뒤 업로드를 재시도해 주세요.
+            {controller.initialPhotoError ??
+              '사진을 다시 확인한 뒤 업로드를 재시도해 주세요.'}
           </Text>
         </View>
       ) : null}
@@ -113,8 +132,10 @@ export function InitialPhotoScreen({ controller }: InitialPhotoScreenProps) {
               onPress={controller.uploadInitialPhoto}
               testID="upload-initial-photo"
             >
-              {initialPhotoStage === 'error'
-                ? '업로드와 분석 다시 시도'
+              {initialPhotoStage === 'error' && controller.activeAnalysisId
+                ? '분석 이어서 확인'
+                : initialPhotoStage === 'error'
+                  ? '업로드와 분석 다시 시도'
                 : '이 사진 업로드하고 분석'}
             </Button>
             <Button
@@ -126,12 +147,23 @@ export function InitialPhotoScreen({ controller }: InitialPhotoScreenProps) {
             </Button>
           </>
         ) : (
-          <Button
-            onPress={controller.captureInitialPhoto}
-            testID="capture-initial-photo"
-          >
-            정면 사진 1장 촬영
-          </Button>
+          <>
+            <Button
+              onPress={() => controller.selectInitialPhoto('camera')}
+              disabled={photoPickerLoading}
+              testID="capture-initial-photo"
+            >
+              {photoPickerLoading ? '사진을 준비하는 중…' : '카메라로 정면 사진 촬영'}
+            </Button>
+            <Button
+              variant="outline"
+              onPress={() => controller.selectInitialPhoto('library')}
+              disabled={photoPickerLoading}
+              testID="pick-initial-photo"
+            >
+              사진 보관함에서 선택
+            </Button>
+          </>
         )}
       </View>
 

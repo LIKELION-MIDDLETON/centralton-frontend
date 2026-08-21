@@ -23,18 +23,10 @@ export function SkinScreen({ controller }: SkinScreenProps) {
         내 피부
       </Text>
 
-      <Card tone="aloe" className="mt-6 p-6">
-        <View className="flex-row items-start justify-between">
-          <Pill label="피부 프로필" tone="dark" />
-          <Text className="text-xs font-semibold text-white">데모 저장</Text>
-        </View>
-        <Text className="mt-8 text-[30px] font-light leading-9 tracking-tight text-white">
-          내 답변과 추천을{`\n`}한곳에서 확인해요.
-        </Text>
-        <Text className="mt-4 text-sm leading-5 text-white">
-          사진 AI 응답이 연결되기 전까지 피부 수치와 추세는 표시하지 않습니다.
-        </Text>
-      </Card>
+      <Text className="mt-3 text-sm leading-5 text-muted">
+        내 답변과 추천을 한곳에서 확인해요. 사진 AI 응답이 연결되기 전까지 피부
+        수치와 추세는 표시하지 않습니다.
+      </Text>
 
       <SectionTitle
         title="최근 추천 결과"
@@ -54,8 +46,12 @@ export function SkinScreen({ controller }: SkinScreenProps) {
             />
           </View>
           <Text className="mt-2 text-sm leading-5 text-muted">
-            {recommendation.products.length}개 제품 ·{' '}
-            {recommendation.totalPrice.toLocaleString('ko-KR')}원
+            {recommendation.products.length}개 제품
+            {recommendation.dailyTotal !== null
+              ? ` · 1일 예상 ${recommendation.dailyTotal.toLocaleString('ko-KR')}원`
+              : recommendation.totalPrice !== null
+                ? ` · 추천 제품 합계 ${recommendation.totalPrice.toLocaleString('ko-KR')}원`
+                : ''}
           </Text>
         </Card>
       ) : (

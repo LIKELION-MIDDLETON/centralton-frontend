@@ -3,10 +3,10 @@ import {
   BackHandler,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { BrandWordmark } from '../../components/brand/BrandWordmark';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import type { SkincareDemoController } from '../../hooks/useSkincareDemo';
@@ -56,9 +56,7 @@ export function ProfileScreen({ controller }: ProfileScreenProps) {
           <Text className="mr-2 text-lg leading-5 text-aloe">‹</Text>
           <Text className="text-sm font-semibold text-aloe">이전</Text>
         </Pressable>
-        <Text className="text-base font-bold tracking-tight text-ink">
-          Morrow
-        </Text>
+        <BrandWordmark />
         <View className="w-[76px]" />
       </View>
 
@@ -66,36 +64,6 @@ export function ProfileScreen({ controller }: ProfileScreenProps) {
       <Text className="mt-1 text-[38px] font-light leading-[43px] tracking-tight text-ink">
         마이페이지
       </Text>
-
-      <View className="relative mt-6 pb-3 pr-2">
-        <View
-          className="absolute bottom-0 left-3 right-0 top-3 border border-aloe bg-pistachio"
-          style={styles.frameOffset}
-        />
-        <View
-          className="overflow-hidden bg-aloe px-6 py-7"
-          style={styles.frameMain}
-        >
-          <View className="flex-row items-start justify-between">
-            <View className="h-16 w-16 items-center justify-center rounded-full border border-aloe bg-pistachio">
-              <Text className="text-lg font-bold text-aloe">
-                {currentUser.initials}
-              </Text>
-            </View>
-            <View className="rounded-full border border-white bg-aloe px-3 py-2">
-              <Text className="text-xs font-semibold text-white">
-                Centralton 계정
-              </Text>
-            </View>
-          </View>
-          <Text className="mt-8 text-[32px] font-light leading-9 tracking-tight text-white">
-            {currentUser.name}님의{`\n`}루틴 아카이브
-          </Text>
-          <Text className="mt-4 text-sm leading-5 text-white">
-            서버에서 확인한 계정과 온보딩 상태를 이 화면에서 관리해요.
-          </Text>
-        </View>
-      </View>
 
       <Text className="mb-3 mt-9 text-[22px] font-semibold tracking-tight text-ink">
         계정 정보
@@ -154,18 +122,3 @@ export function ProfileScreen({ controller }: ProfileScreenProps) {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  frameOffset: {
-    borderTopLeftRadius: 54,
-    borderTopRightRadius: 92,
-    borderBottomRightRadius: 46,
-    borderBottomLeftRadius: 78,
-  },
-  frameMain: {
-    borderTopLeftRadius: 82,
-    borderTopRightRadius: 44,
-    borderBottomRightRadius: 86,
-    borderBottomLeftRadius: 38,
-  },
-});

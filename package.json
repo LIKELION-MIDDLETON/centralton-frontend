@@ -15,6 +15,7 @@
     "nativewind": "^4.2.6",
     "react": "19.2.3",
     "react-native": "0.87.0",
+    "react-native-image-crop-picker": "^0.51.1",
     "react-native-keychain": "10.0.0",
     "react-native-reanimated": "^4.6.0-nightly-20260815-4e0d15867",
     "react-native-safe-area-context": "^5.5.2",

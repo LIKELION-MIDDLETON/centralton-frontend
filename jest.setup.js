@@ -33,3 +33,18 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
     IN_PROGRESS: 'IN_PROGRESS',
   },
 }));
+
+jest.mock('react-native-image-crop-picker', () => ({
+  openCamera: jest.fn(async () => ({
+    path: 'file:///tmp/test-front.jpg',
+    filename: 'test-front.jpg',
+    mime: 'image/jpeg',
+    size: 1024,
+  })),
+  openPicker: jest.fn(async () => ({
+    path: 'file:///tmp/test-library.jpg',
+    filename: 'test-library.jpg',
+    mime: 'image/jpeg',
+    size: 1024,
+  })),
+}));

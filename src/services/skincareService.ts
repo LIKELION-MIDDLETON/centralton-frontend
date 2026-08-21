@@ -1,5 +1,13 @@
 import { demoRecommendation } from '../mocks/recommendation';
 import type { RecommendationResult } from '../types/recommendation';
+import type {
+  PhotoAnalysisCompletion,
+  PhotoAnalysisCreateOptions,
+  PhotoAnalysisFile,
+  PhotoAnalysisPollingOptions,
+} from '../types/photoAnalysis';
+import { runtimeConfig } from '../config/runtime';
+import { createSpringSkincareService } from './springSkincareService';
 
 /**
  * Boundary for the recommendation and photo-analysis integrations.
@@ -12,6 +20,16 @@ export interface PhotoAnalysisService {
 
 export interface SkincareService extends PhotoAnalysisService {
   getRecommendation(): Promise<RecommendationResult>;
+  /** Available only for the configured Spring integration. */
+  getRecommendationById?(recommendationId: string): Promise<RecommendationResult>;
+  startPhotoAnalysis?(
+    photo: PhotoAnalysisFile,
+    options?: PhotoAnalysisCreateOptions & PhotoAnalysisPollingOptions,
+  ): Promise<PhotoAnalysisCompletion>;
+  resumePhotoAnalysis?(
+    analysisId: string,
+    options?: PhotoAnalysisPollingOptions,
+  ): Promise<PhotoAnalysisCompletion>;
 }
 
 export type RecommendationService = SkincareService;
@@ -32,3 +50,12 @@ export const demoSkincareService: SkincareService = {
 };
 
 export const demoRecommendationService = demoSkincareService;
+
+/**
+ * Runtime boundary: a configured build talks to Spring; tests and explicit
+ * local demo builds keep using the fixture service. This selection is made
+ * here rather than in screens so the AI/mock boundary stays explicit.
+ */
+export const runtimeSkincareService: SkincareService = runtimeConfig.apiBaseUrl
+  ? createSpringSkincareService()
+  : demoSkincareService;
